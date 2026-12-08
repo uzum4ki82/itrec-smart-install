@@ -18,6 +18,7 @@ export default defineConfig({
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
             { name: 'dexie', test: /node_modules[\\/]dexie[\\/]/ },
             { name: 'zod', test: /node_modules[\\/]zod[\\/]/ },
+            { name: 'konva', test: /node_modules[\\/](konva|react-konva|react-reconciler|its-fine)[\\/]/ },
           ],
         },
       },

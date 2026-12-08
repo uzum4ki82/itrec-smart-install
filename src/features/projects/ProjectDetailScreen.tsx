@@ -12,6 +12,7 @@ import { SelectField } from '@/ui/SelectField';
 import { INSTALLATION_TYPES, PROJECT_STATUS } from './labels';
 import { RoomsSection } from '@/features/rooms/RoomsSection';
 import { VersionsSection } from './VersionsSection';
+import { CircuitsSection } from '@/features/editor/CircuitsSection';
 
 export function ProjectDetailScreen() {
   const { projectId = '' } = useParams();
@@ -92,6 +93,7 @@ function ProjectDetail({ project }: { readonly project: ProjectRow }) {
       </Card>
 
       <RoomsSection projectId={project.id} />
+      <CircuitsSection projectId={project.id} />
       <VersionsSection projectId={project.id} />
     </Page>
   );

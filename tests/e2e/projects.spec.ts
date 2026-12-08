@@ -90,7 +90,7 @@ test('guarda versiones inmutables del proyecto', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Historial de versiones' })).toContainText('Versión 1 · Toma de datos inicial');
   const [version] = rowsOf(store, 'project_versions');
   expect(version).toMatchObject({ version_number: 1, reason: 'Toma de datos inicial' });
-  expect(version?.['snapshot']).toMatchObject({ schema: 1, project: { title: 'Proyecto con versiones' } });
+  expect(version?.['snapshot']).toMatchObject({ schema: 2, project: { title: 'Proyecto con versiones' } });
 });
 
 test('archiva un proyecto y lo recupera desde Ver archivados', async ({ page }) => {

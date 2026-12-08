@@ -24,7 +24,7 @@ export default tseslint.config(
   {
     // Cálculo numérico con vectores y matrices de tamaño fijo: los índices están garantizados
     // por construcción y las pruebas; las aserciones ! evitan ruido sin perder seguridad.
-    files: ['src/domain/geometry/**/*.ts', 'src/domain/**/*.test.ts', 'src/data/**/*.test.ts'],
+    files: ['src/domain/geometry/**/*.ts', 'src/domain/**/*.test.ts', 'src/data/**/*.test.ts', 'src/features/**/*.test.ts'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {

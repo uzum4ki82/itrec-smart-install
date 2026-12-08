@@ -1,0 +1,152 @@
+import { expect, test, type Page } from '@playwright/test';
+import { login, mockAuth, rowsOf, type RestStore } from './helpers';
+
+let store: RestStore;
+
+// Estancia de 400 × 300 cm y techo a 250 cm: el desarrollo mide 1400 cm.
+// Alzados: lienzo de (14000 + 600) × (2500 + 600) mm; un punto (s, v) está en (s + 300, 2800 − v).
+const ELEV = { w: 14_600, h: 3_100 };
+const elev = (s: number, v: number) => ({ x: s + 300, y: 2800 - v });
+
+async function tapCanvas(page: Page, world: { w: number; h: number }, p: { x: number; y: number }) {
+  const viewer = page.getByRole('application').first();
+  await viewer.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = await viewer.boundingBox();
+  if (!box) throw new Error('sin lienzo');
+  const scale = Math.min(box.width / world.w, box.height / world.h);
+  const ox = (box.width - world.w * scale) / 2;
+  const oy = (box.height - world.h * scale) / 2;
+  await page.mouse.click(box.x + ox + p.x * scale, box.y + oy + p.y * scale);
+}
+
+test.beforeEach(async ({ page }) => {
+  store = await mockAuth(page);
+  await page.goto('/');
+  await login(page);
+  await page.getByRole('main').getByRole('link', { name: 'Nuevo proyecto' }).click();
+  await page.getByLabel('Título').fill('Obra con diseño');
+  await page.getByRole('button', { name: 'Crear proyecto' }).click();
+  await page.getByRole('button', { name: 'Añadir habitación' }).click();
+  await page.getByLabel('Nombre').fill('Dormitorio');
+  await page.getByLabel('Altura del techo (cm)').fill('250');
+  await page.getByLabel('Número de paredes').fill('4');
+  await page.getByRole('button', { name: 'Crear habitación' }).click();
+  for (const [label, length] of [['A', '400'], ['B', '300'], ['C', '400'], ['D', '300']] as const) {
+    const field = page.getByRole('listitem', { name: `Pared ${label}` }).getByLabel('Longitud (cm)');
+    await field.fill(length);
+    await field.blur();
+  }
+  await page.getByRole('link', { name: 'Abrir editor' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Editor · Dormitorio' })).toBeVisible();
+});
+
+test('coloca un enchufe, traza su recorrido, deshace y rehace, y lo sincroniza', async ({ page }) => {
+  await page.getByRole('button', { name: 'Añadir elemento' }).click();
+  await tapCanvas(page, ELEV, elev(1000, 300));
+  const panel = page.getByLabel('Propiedades del elemento');
+  await expect(panel.getByRole('heading', { name: 'Enchufe' })).toBeVisible();
+  // A escala de habitación entera, un píxel son ~2 cm: el toque se aproxima y la medida exacta se escribe.
+  await expect(panel.getByLabel('Desde el inicio de la pared A (cm)')).toHaveValue(/^(9\d|10\d)$/);
+  await expect(panel.getByLabel('Altura desde el suelo (cm)')).toHaveValue(/^(2\d|3\d)$/);
+  await panel.getByLabel('Desde el inicio de la pared A (cm)').fill('120');
+  await panel.getByLabel('Desde el inicio de la pared A (cm)').blur();
+  await panel.getByLabel('Altura desde el suelo (cm)').fill('30');
+  await panel.getByLabel('Altura desde el suelo (cm)').blur();
+  await expect(panel.getByLabel('Altura desde el suelo (cm)')).toHaveValue('30');
+
+  await page.getByRole('button', { name: 'Trazar recorrido' }).click();
+  await tapCanvas(page, ELEV, elev(1200, 300)); // sobre el enchufe: el recorrido queda conectado
+  await tapCanvas(page, ELEV, elev(1230, 2560)); // casi vertical y algo por encima: se endereza y se lleva al techo
+  await expect(page.getByTestId('draft-length')).toHaveText('220 cm');
+  await page.getByRole('button', { name: 'Terminar recorrido' }).click();
+  await expect(page.getByTestId('route-length')).toHaveText('220 cm');
+  await expect(page.getByLabel('Avisos del recorrido')).toContainText('No se sabe si la pared A es estructural');
+
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.getByTestId('route-length')).toBeHidden();
+  await expect(page.getByLabel('Resumen de la habitación')).not.toContainText('Tubo empotrado');
+  await page.getByRole('button', { name: 'Rehacer' }).click();
+  await expect(page.getByLabel('Resumen de la habitación')).toContainText('Tubo empotrado (roza): 2,2 m');
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}/editor-${test.info().project.name}.png`, fullPage: true });
+
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  const [element] = rowsOf(store, 'elements');
+  expect(element).toMatchObject({ type: 'socket', surface: 'wall', u_mm: 1200, v_mm: 300, origin: 'user_created', status: 'accepted' });
+  const [route] = rowsOf(store, 'routes');
+  expect(route).toMatchObject({ channel_type: 'embedded_tube', nominal_diameter_mm: 20, from_element_id: element?.['id'] });
+  expect((route?.['path'] as { u: number }[]).map((p) => p.u)).toEqual([1200, 1200]);
+});
+
+test('en planta coloca un punto de luz en el techo y baja por una pared', async ({ page }) => {
+  await page.getByRole('button', { name: 'Planta', exact: true }).click();
+  // Planta: lienzo de (4000 + 600) × (3000 + 600) mm; (x, y) está en (x + 300, y + 300).
+  const PLAN = { w: 4_600, h: 3_600 };
+  await page.getByRole('button', { name: 'Añadir elemento' }).click();
+  await page.getByLabel('Elemento', { exact: true }).selectOption('light_point');
+  await tapCanvas(page, PLAN, { x: 2300, y: 1800 });
+  await expect(page.getByLabel('Propiedades del elemento')).toContainText(/En el techo: x = (19\d|20\d) cm, y = (14\d|15\d) cm/);
+
+  await page.getByRole('button', { name: 'Trazar recorrido' }).click();
+  await page.getByLabel('Canalización').selectOption('surface_tube');
+  await tapCanvas(page, PLAN, { x: 2300, y: 1800 }); // el punto de luz
+  await tapCanvas(page, PLAN, { x: 2300, y: 320 }); // junto a la pared A: baja por ella
+  await page.getByRole('button', { name: 'Terminar recorrido' }).click();
+  // Del punto de luz a la pared A en línea recta (enderezada): su distancia a la pared.
+  await expect(page.getByTestId('route-length')).toHaveText(/^1(4\d|5\d)(,\d+)? cm$/);
+
+  await page.getByRole('button', { name: 'Alzados', exact: true }).click();
+  await expect(page.getByLabel('Resumen de la habitación')).toContainText('Punto de luz: 1');
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  const light = rowsOf(store, 'elements')[0];
+  expect(light).toMatchObject({ type: 'light_point', surface: 'ceiling' });
+  const path = rowsOf(store, 'routes')[0]?.['path'] as { surface: string; v?: number; u?: number; x?: number }[];
+  expect(path.map((p) => p.surface)).toEqual(['ceiling', 'wall']);
+  expect(path[1]?.v).toBe(2500);
+  expect(path[1]?.u).toBe(light?.['x_mm']); // bajada perpendicular a la pared
+});
+
+test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page }) => {
+  // Foto sintética 1600 × 1200: la pared A (400 × 250 cm) ocupa (200,150)–(1400,1050).
+  const dataUrl = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1200;
+    const g = c.getContext('2d') as CanvasRenderingContext2D;
+    g.fillStyle = '#555';
+    g.fillRect(0, 0, 1600, 1200);
+    g.fillStyle = '#e8e4da';
+    g.fillRect(200, 150, 1200, 900);
+    return c.toDataURL('image/jpeg', 0.9);
+  });
+  const PHOTO = { w: 1600, h: 1200 };
+  await page.getByRole('link', { name: 'Dormitorio' }).click();
+  await page.getByRole('listitem', { name: 'Pared A' }).getByRole('link', { name: /Fotos/ }).click();
+  await page.getByLabel('Importar fotos').setInputFiles({ name: 'pared.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(dataUrl.split(',')[1] as string, 'base64') });
+  for (const p of [{ x: 200, y: 150 }, { x: 1400, y: 150 }, { x: 1400, y: 1050 }, { x: 200, y: 1050 }, { x: 350, y: 1050 }, { x: 950, y: 1050 }]) await tapCanvas(page, PHOTO, p);
+  await page.getByLabel('Distancia real entre A y B (cm)').fill('200');
+  await page.getByRole('button', { name: 'Comprobar calibración' }).click();
+  await page.getByRole('button', { name: 'Guardar calibración' }).click();
+  await expect(page.getByText(/Calibración buena · error de control/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Pared A' }).click();
+  await page.getByRole('link', { name: 'Dormitorio' }).click();
+  await page.getByRole('link', { name: 'Abrir editor' }).click();
+  await page.getByRole('button', { name: 'Foto', exact: true }).click();
+  await page.getByRole('button', { name: 'Añadir elemento' }).click();
+  await page.getByLabel('Elemento', { exact: true }).selectOption('switch');
+  // u = 200 cm → x = 200 + 2000 × 0,3 = 800; v = 110 cm → y = 1050 − 1100 × 0,36 = 654.
+  await tapCanvas(page, PHOTO, { x: 800, y: 654 });
+  const panel = page.getByLabel('Propiedades del elemento');
+  await expect(panel.getByRole('heading', { name: 'Interruptor' })).toBeVisible();
+  await expect(panel.getByLabel('Desde el inicio de la pared A (cm)')).toHaveValue(/^(19\d|20\d)$/);
+  await expect(panel.getByLabel('Altura desde el suelo (cm)')).toHaveValue(/^1(0\d|1\d)$/);
+  await page.getByRole('button', { name: 'Alzados', exact: true }).click();
+  await expect(page.getByLabel('Resumen de la habitación')).toContainText('Interruptor: 1');
+  if (process.env['SHOT']) {
+    await page.getByRole('button', { name: 'Foto', exact: true }).click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${process.env['SHOT']}/editor-foto-${test.info().project.name}.png` });
+    await page.getByRole('button', { name: 'Alzados', exact: true }).click();
+  }
+  await expect(page.getByLabel('Propiedades del elemento').getByRole('heading', { name: 'Interruptor' })).toBeVisible();
+});

@@ -62,7 +62,7 @@ export function VersionsSection({ projectId }: { readonly projectId: string }) {
                 </p>
                 <p className="text-sm text-itrec-ink-soft">
                   {formatDate(v.created_at)}
-                  {summary && ` · ${summary.rooms} habitaciones · ${summary.walls} paredes (${summary.measuredWalls} medidas)`}
+                  {summary && ` · ${summary.rooms} habitaciones · ${summary.walls} paredes (${summary.measuredWalls} medidas)${summary.elements || summary.routes ? ` · ${summary.elements} elementos · ${summary.routes} recorridos` : ''}`}
                 </p>
               </li>
             );

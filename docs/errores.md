@@ -10,3 +10,5 @@
 | 2026-12-08 | El entorno de desarrollo en la nube no alcanza `*.supabase.co` desde el navegador de pruebas (proxy) | Restricción de red del entorno, no de la app | La prueba contra Supabase real es opcional (`E2E_REAL_SUPABASE=1`) |
 | 2026-12-08 | Sin red, navegar a una pantalla aún no descargada mostraba un error técnico | Carga diferida por rutas antes de que el service worker controle la página | Descarga en segundo plano de todas las pantallas al arrancar y pantalla de error con «Reintentar» |
 | 2026-12-08 | El esqueleto de carga era invisible | Mismo color que el fondo | Color de borde |
+| 2026-12-08 | En Android, el plano desbordaba la pantalla en horizontal | `aspect-ratio` con altura mínima ensanchaba el visor dentro de la rejilla | Altura calculada por JavaScript y columna `minmax(0, 1fr)` |
+| 2026-12-08 | Rótulos de pared encima de la línea superior del alzado | Texto anclado por arriba | Anclaje por la base del texto |

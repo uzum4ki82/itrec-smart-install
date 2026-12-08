@@ -27,7 +27,19 @@ describe('buildSnapshot', () => {
     expect(a).toBe(b);
   });
   it('resume estancias y paredes medidas', () => {
-    expect(summarizeSnapshot(buildSnapshot({ project, client: null, rooms, walls }))).toEqual({ rooms: 2, walls: 3, measuredWalls: 1 });
+    expect(summarizeSnapshot(buildSnapshot({ project, client: null, rooms, walls }))).toEqual({ rooms: 2, walls: 3, measuredWalls: 1, elements: 0, routes: 0 });
+    const roomId = rooms[0]!.id;
+    const full = buildSnapshot({
+      project, client: null, rooms, walls,
+      elements: [{ id: 'e2', room_id: roomId }, { id: 'e1', room_id: roomId }],
+      routes: [{ id: 'r1', room_id: roomId }],
+      circuits: [{ id: 'c2', code: 'C2' }, { id: 'c1', code: 'C1' }],
+    });
+    expect(full.circuits.map((c) => c['code'])).toEqual(['C1', 'C2']);
+    expect(full.rooms.find((r) => r.id === roomId)?.elements.map((e) => e.id)).toEqual(['e1', 'e2']);
+    expect(summarizeSnapshot(full)).toMatchObject({ elements: 2, routes: 1 });
+    // Las versiones guardadas antes de la FASE 5 se siguen leyendo.
+    expect(summarizeSnapshot({ schema: 1, rooms: [{ id: 'x', walls: [] }] })).toMatchObject({ rooms: 1, elements: 0 });
     expect(summarizeSnapshot({ schema: 99 })).toBeNull();
   });
 });

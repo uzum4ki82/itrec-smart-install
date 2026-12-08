@@ -48,7 +48,15 @@ function Room({ room, walls, back }: { readonly room: RoomRow; readonly walls: r
   const save = (patch: Partial<RoomRow>) => updateRoom(ctx, room.id, patch);
 
   return (
-    <Page title={room.name} back={back}>
+    <Page
+      title={room.name}
+      back={back}
+      actions={
+        <Link to="editor" className="inline-flex min-h-12 items-center rounded-lg bg-itrec-electric-700 px-5 font-semibold text-white hover:bg-itrec-navy-600">
+          Abrir editor
+        </Link>
+      }
+    >
       <Card title="Datos de la habitación">
         <div className="grid gap-4 sm:grid-cols-2">
           <AutoSaveField label="Nombre" text={room.name} parse={parsers.requiredText('Escribe el nombre de la habitación.')} onSave={(name) => save({ name })} />

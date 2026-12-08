@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.5.0] - 2026-12-08 · FASE 5: motor geométrico y editor
+
+### Añadido
+- Editor por habitación con tres vistas sincronizadas: alzados desarrollados, planta (techo o suelo) y foto calibrada (ADR 0012).
+- Elementos (enchufes, interruptores, puntos de luz, cajas, alimentación, cuadro, puertas, ventanas, obstáculos, zonas a inspeccionar) y recorridos (tubo empotrado, tubo en superficie, canaleta) con diámetro y circuito.
+- Longitud de recorridos por geometría (paredes desarrolladas, esquinas, techo) y avisos de roza en pared estructural o desconocida.
+- Deshacer y rehacer (también con Ctrl+Z / Ctrl+Y).
+- Circuitos del proyecto con código, descripción y sección.
+- Las versiones del proyecto guardan fotos calibradas, circuitos, elementos y recorridos.
+
+### Cambiado
+- El visor de fotos sirve también para planos (sin foto de fondo) y ajusta su altura al dibujo.
+
 ## [0.4.0] - 2026-12-08 · FASE 4: fotografías y calibración
 
 ### Añadido

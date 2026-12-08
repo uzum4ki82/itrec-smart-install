@@ -6,6 +6,7 @@ import {
   Image as KonvaImage,
   Layer,
   Line,
+  Rect,
   Stage,
   Text,
 } from "react-konva";
@@ -16,8 +17,12 @@ Konva.hitOnDragEnabled = true;
 export interface Handle {
   readonly id: string;
   readonly point: Point;
-  readonly label?: string;
+  readonly label?: string | undefined;
   readonly color?: string;
+  /** Solo texto, no se puede arrastrar ni seleccionar (rótulos de pared, cotas…). */
+  readonly fixed?: boolean;
+  /** Resaltado (elemento seleccionado). */
+  readonly selected?: boolean;
 }
 
 export interface Polyline {
@@ -26,10 +31,13 @@ export interface Polyline {
   readonly color: string;
   readonly dash?: boolean;
   readonly width?: number;
+  /** Si tiene id, se puede tocar para seleccionarla. */
+  readonly id?: string;
 }
 
 interface Props {
-  readonly url: string;
+  /** Foto de fondo; sin ella se dibuja un lienzo blanco (plano o alzados). */
+  readonly url?: string | null;
   /** Tamaño del original orientado: todas las coordenadas son px del original. */
   readonly width: number;
   readonly height: number;
@@ -37,6 +45,10 @@ interface Props {
   readonly lines?: readonly Polyline[];
   readonly onTap?: (p: Point) => void;
   readonly onMoveHandle?: (id: string, p: Point) => void;
+  /** Al soltar un punto arrastrado (si no se da, se usa onMoveHandle). */
+  readonly onDropHandle?: (id: string, p: Point) => void;
+  readonly onTapHandle?: (id: string) => void;
+  readonly onTapLine?: (id: string) => void;
   readonly ariaLabel: string;
   readonly children?: ReactNode;
 }
@@ -56,6 +68,9 @@ export function PhotoCanvas({
   lines = [],
   onTap,
   onMoveHandle,
+  onDropHandle,
+  onTapHandle,
+  onTapLine,
   ariaLabel,
   children,
 }: Props) {
@@ -78,6 +93,7 @@ export function PhotoCanvas({
   const pinch = useRef<{ dist: number; center: Point } | null>(null);
 
   useEffect(() => {
+    if (!url) return;
     const img = new window.Image();
     img.onload = () => setImage(img);
     img.src = url;
@@ -139,7 +155,9 @@ export function PhotoCanvas({
       </div>
       <div
         ref={container}
-        className="relative h-[60vh] min-h-80 w-full touch-none overflow-hidden rounded-xl bg-itrec-ink lg:h-[70vh]"
+        className={`relative w-full touch-none overflow-hidden rounded-xl ${url ? "h-[60vh] min-h-80 bg-itrec-ink lg:h-[70vh]" : "border border-itrec-border bg-itrec-muted"}`}
+        // Plano y alzados: la altura sigue la proporción del dibujo (entre 16 rem y el 70 % de la pantalla).
+        style={url ? undefined : { height: drawingHeight(size.w, width, height) }}
         role="application"
         aria-label={ariaLabel}
       >
@@ -184,19 +202,21 @@ export function PhotoCanvas({
             }}
             onClick={(e) => {
               if (!onTap || e.evt.button !== 0) return;
-              if (e.target.getParent()?.name() === "handle") return;
+              if (e.target.getParent()?.name() === "handle" || e.target.name() === "line") return;
               const p = stage.current?.getRelativePointerPosition();
               if (p) onTap({ x: p.x, y: p.y });
             }}
             onTap={(e) => {
-              if (!onTap || e.target.getParent()?.name() === "handle") return;
+              if (!onTap || e.target.getParent()?.name() === "handle" || e.target.name() === "line") return;
               const p = stage.current?.getRelativePointerPosition();
               if (p) onTap({ x: p.x, y: p.y });
             }}
           >
             <Layer>
-              {image && (
-                <KonvaImage image={image} width={width} height={height} />
+              {url ? (
+                image && <KonvaImage image={image} width={width} height={height} />
+              ) : (
+                <Rect width={width} height={height} fill="#ffffff" listening={false} />
               )}
               {lines.map((l, i) => (
                 <Line
@@ -206,24 +226,60 @@ export function PhotoCanvas({
                   stroke={l.color}
                   strokeWidth={(l.width ?? 2) / view.scale}
                   dash={l.dash ? [8 / view.scale, 6 / view.scale] : []}
-                  listening={false}
+                  name={l.id ? "line" : ""}
+                  listening={Boolean(l.id && onTapLine)}
+                  hitStrokeWidth={l.id ? 24 / view.scale : 0}
+                  onClick={(e) => {
+                    if (e.evt.button !== 0 || !l.id) return;
+                    e.cancelBubble = true;
+                    onTapLine?.(l.id);
+                  }}
+                  onTap={(e) => {
+                    if (!l.id) return;
+                    e.cancelBubble = true;
+                    onTapLine?.(l.id);
+                  }}
                 />
               ))}
-              {handles.map((h) => (
+              {handles.map((h) => h.fixed ? (
+                <Text
+                  key={h.id}
+                  x={h.point.x}
+                  y={h.point.y}
+                  text={h.label ?? ""}
+                  fontSize={14 / view.scale}
+                  offsetY={18 / view.scale}
+                  fontStyle="bold"
+                  fill={h.color ?? "#183250"}
+                  listening={false}
+                />
+              ) : (
                 <Group
                   key={h.id}
                   name="handle"
                   x={h.point.x}
                   y={h.point.y}
-                  draggable={Boolean(onMoveHandle)}
+                  draggable={Boolean(onMoveHandle ?? onDropHandle)}
                   onDragMove={(e) =>
                     onMoveHandle?.(h.id, { x: e.target.x(), y: e.target.y() })
                   }
                   onDragEnd={(e) => {
                     e.cancelBubble = true;
-                    onMoveHandle?.(h.id, { x: e.target.x(), y: e.target.y() });
+                    (onDropHandle ?? onMoveHandle)?.(h.id, { x: e.target.x(), y: e.target.y() });
+                    // La posición la decide el modelo: si el cambio se rechaza, el punto vuelve a su sitio.
+                    if (onDropHandle) e.target.position(h.point);
+                  }}
+                  onClick={(e) => {
+                    if (e.evt.button !== 0) return;
+                    e.cancelBubble = true;
+                    onTapHandle?.(h.id);
+                  }}
+                  onTap={(e) => {
+                    e.cancelBubble = true;
+                    onTapHandle?.(h.id);
                   }}
                 >
+                  {h.selected && <Circle radius={r * 1.7} fill="rgba(20,138,206,0.25)" />}
                   <Circle radius={r * 1.4} fill="transparent" />
                   <Circle
                     radius={r}
@@ -260,6 +316,11 @@ export function PhotoCanvas({
       </div>
     </div>
   );
+}
+
+function drawingHeight(viewerWidth: number, width: number, height: number): number {
+  const max = typeof window === "undefined" ? 600 : window.innerHeight * 0.7;
+  return Math.round(Math.min(max, Math.max(256, (viewerWidth * height) / width)));
 }
 
 function ZoomButton({

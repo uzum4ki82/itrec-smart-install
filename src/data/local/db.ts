@@ -61,6 +61,9 @@ export class LocalDb extends Dexie {
   walls!: Table<RowByTable['walls'], string>;
   photos!: Table<RowByTable['photos'], string>;
   measurements!: Table<RowByTable['measurements'], string>;
+  circuits!: Table<RowByTable['circuits'], string>;
+  elements!: Table<RowByTable['elements'], string>;
+  routes!: Table<RowByTable['routes'], string>;
   files!: Table<FileRecord, string>;
   outbox!: Table<OutboxEntry, number>;
   conflicts!: Table<ConflictRecord, number>;
@@ -84,6 +87,12 @@ export class LocalDb extends Dexie {
       photos: 'id, wall_id',
       measurements: 'id, wall_id, photo_id',
       files: 'path, rowId, uploaded',
+    });
+    // FASE 5: circuitos, elementos y recorridos del diseño.
+    this.version(3).stores({
+      circuits: 'id, project_id',
+      elements: 'id, room_id, wall_id, circuit_id',
+      routes: 'id, room_id, circuit_id',
     });
   }
 

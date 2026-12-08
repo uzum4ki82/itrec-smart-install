@@ -11,6 +11,8 @@ export const loaders = {
   photo: () => import('@/features/photos/PhotoScreen'),
   capture: () => import('@/features/photos/CaptureScreen'),
   measurements: () => import('@/features/photos/MeasurementsScreen'),
+  roomEditor: () => import('@/features/editor/RoomEditorScreen'),
+  editorPicker: () => import('@/features/editor/EditorPickerScreen'),
 };
 
 /**

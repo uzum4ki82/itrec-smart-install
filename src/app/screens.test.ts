@@ -3,7 +3,7 @@ import { SCREENS, isScreenAvailable } from './screens';
 
 describe('registro de pantallas', () => {
   it('contiene las 14 pantallas del MVP, restablecer contraseña y las fichas de proyecto, cliente, pared y foto', () => {
-    expect(SCREENS).toHaveLength(19);
+    expect(SCREENS).toHaveLength(20);
   });
 
   it('las pantallas de la fase 3 ya están disponibles', () => {

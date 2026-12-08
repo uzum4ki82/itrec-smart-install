@@ -33,6 +33,13 @@ export async function createProjectVersion(
     const client = project.client_id ? ((await db.clients.get(project.client_id)) ?? null) : null;
     const rooms = await db.rooms.where('project_id').equals(projectId).toArray();
     const walls = await db.walls.where('room_id').anyOf(rooms.map((r) => r.id)).toArray();
+    const roomIds = rooms.map((r) => r.id);
+    const [photos, circuits, elements, routes] = await Promise.all([
+      db.photos.where('wall_id').anyOf(walls.map((w) => w.id)).toArray(),
+      db.circuits.where('project_id').equals(projectId).toArray(),
+      db.elements.where('room_id').anyOf(roomIds).toArray(),
+      db.routes.where('room_id').anyOf(roomIds).toArray(),
+    ]);
     const existing = await db.project_versions.where('project_id').equals(projectId).toArray();
     const versionNumber = existing.reduce((max, v) => Math.max(max, v.version_number), 0) + 1;
 
@@ -41,7 +48,7 @@ export async function createProjectVersion(
       project_id: projectId,
       version_number: versionNumber,
       reason: why,
-      snapshot: buildSnapshot({ project, client, rooms, walls }) as unknown as ProjectVersionRow['snapshot'],
+      snapshot: buildSnapshot({ project, client, rooms, walls, photos, circuits, elements, routes }) as unknown as ProjectVersionRow['snapshot'],
     };
     const result = await deps.remote.insert('project_versions', row);
     if (result.kind === 'ok' && result.row) {

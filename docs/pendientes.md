@@ -14,3 +14,6 @@
 | Prueba real de fotos | Fotografiar una pared real, calibrarla y comprobar una medida con cinta | Oscar | 4 |
 | Girar y recortar fotos | Hoy solo se aplica la orientación EXIF | Claude | 12 |
 | Archivos huérfanos | Tarea que borre en Storage archivos sin fila (si un borrado falla) | Claude | 12 |
+| Prueba real del editor | Dibujar una habitación real en el móvil (alzados, planta y foto) | Oscar | 5 |
+| Puertas y ventanas con tamaño | Hoy son puntos; pasar a rectángulos con ancho y alto y evitar rozas a través de ellas | Claude | 7 |
+| Cambios pendientes a elementos borrados | Si un recorrido tiene un cambio sin enviar que apunta a un elemento ya borrado, el servidor lo rechaza (se puede descartar en Inicio) | Claude | 12 |

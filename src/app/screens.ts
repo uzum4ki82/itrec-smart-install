@@ -30,6 +30,7 @@ export const SCREENS = [
   { id: 'measurements', path: '/mediciones', title: 'Mediciones', summary: 'Estado de medidas y calibración de todas las paredes, con indicador de calidad.', phase: 4, nav: 'secondary' },
   { id: 'wall-photos', path: '/proyectos/:projectId/habitaciones/:roomId/paredes/:wallId', title: 'Pared', summary: 'Fotos de una pared y su estado de calibración.', phase: 4, nav: 'none' },
   { id: 'photo', path: '/proyectos/:projectId/habitaciones/:roomId/paredes/:wallId/fotos/:photoId', title: 'Foto', summary: 'Calibración y medidas sobre una foto.', phase: 4, nav: 'none' },
+  { id: 'room-editor', path: '/proyectos/:projectId/habitaciones/:roomId/editor', title: 'Editor de la habitación', summary: 'Alzados, planta y foto sincronizados: elementos, recorridos, circuitos y deshacer.', phase: 5, nav: 'none' },
   { id: 'photo-editor', path: '/editor-foto', title: 'Editor de fotografías', summary: 'Elementos y recorridos sobre la foto calibrada, sincronizados con el plano.', phase: 5, nav: 'secondary' },
   { id: 'plan-editor', path: '/editor-plano', title: 'Editor de planos 2D', summary: 'Planta y alzados desarrollados a escala con deshacer y rehacer.', phase: 5, nav: 'secondary' },
   { id: 'materials', path: '/materiales', title: 'Materiales', summary: 'Catálogo editable con precios introducidos por ITREC e importación CSV.', phase: 9, nav: 'secondary' },
@@ -40,7 +41,7 @@ export const SCREENS = [
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
 /** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
-export const COMPLETED_PHASE = 4;
+export const COMPLETED_PHASE = 5;
 
 export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
   return screen.phase <= completedPhase;

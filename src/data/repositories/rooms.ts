@@ -55,14 +55,16 @@ export function updateRoom({ db }: RepoContext, id: string, patch: Partial<RoomR
   return updateLocal(db, 'rooms', id, patch);
 }
 
-/** Fotos y medidas que cuelgan de unas paredes (para borrarlas en el dispositivo y sus archivos en el servidor). */
+/** Fotos, medidas y elementos que cuelgan de unas paredes (para borrarlos en el dispositivo y sus archivos en el servidor). */
 async function wallChildren(db: RepoContext['db'], wallIds: readonly string[]) {
   const photos = await db.photos.where('wall_id').anyOf([...wallIds]).toArray();
   const measurementIds = (await db.measurements.where('wall_id').anyOf([...wallIds]).primaryKeys()) as string[];
+  const elementIds = (await db.elements.where('wall_id').anyOf([...wallIds]).primaryKeys()) as string[];
   return {
     descendants: [
       { table: 'photos' as const, ids: photos.map((p) => p.id) },
       { table: 'measurements' as const, ids: measurementIds },
+      { table: 'elements' as const, ids: elementIds },
     ],
     files: photos.flatMap(photoFiles),
   };
@@ -71,7 +73,15 @@ async function wallChildren(db: RepoContext['db'], wallIds: readonly string[]) {
 export async function deleteRoom({ db }: RepoContext, id: string): Promise<void> {
   const wallIds = (await db.walls.where('room_id').equals(id).primaryKeys()) as string[];
   const children = await wallChildren(db, wallIds);
-  await deleteLocal(db, 'rooms', id, [{ table: 'walls', ids: wallIds }, ...children.descendants], children.files);
+  const elementIds = (await db.elements.where('room_id').equals(id).primaryKeys()) as string[];
+  const routeIds = (await db.routes.where('room_id').equals(id).primaryKeys()) as string[];
+  await deleteLocal(
+    db,
+    'rooms',
+    id,
+    [{ table: 'walls', ids: wallIds }, ...children.descendants.filter((d) => d.table !== 'elements'), { table: 'elements', ids: elementIds }, { table: 'routes', ids: routeIds }],
+    children.files,
+  );
 }
 
 export async function addWall({ db, userId }: RepoContext, roomId: string): Promise<WallRow> {
