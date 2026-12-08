@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.7.0] - 2026-12-08 · FASE 7: optimización de recorridos
+
+### Añadido
+- Alternativas de recorrido entre dos elementos (banda superior, en L, por techo, por suelo) con canalización, roza, curvas, paredes, accesibilidad y avisos.
+- Mejor alternativa por criterio: menos roza, menos canalización, menos material, más sencilla y más accesible. Las no viables (pared estructural, forjado sin falso techo) se muestran pero no se pueden usar.
+- «Usar esta» crea el recorrido enlazado a los dos elementos, con deshacer.
+
 ## [0.6.0] - 2026-12-08 · FASE 6: IA intercambiable
 
 ### Añadido

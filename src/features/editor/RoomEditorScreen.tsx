@@ -17,6 +17,7 @@ import { EditHistory, type Command } from './history';
 import { CHANNEL_OPTIONS, CHANNELS, DIAMETER_OPTIONS, ELEMENT_TYPES, ELEMENT_TYPE_OPTIONS } from './labels';
 import { elementPoint, placementOf, placementPatch, snapNext, snapToGrid } from './points';
 import { circuitOptions, ElementPanel, routeAnalysis, RoutePanel, Warnings } from './PropertiesPanel';
+import { RouteOptionsPanel } from './RouteOptionsPanel';
 import { ElevationView } from './views/ElevationView';
 import { PhotoView } from './views/PhotoView';
 import { PlanView } from './views/PlanView';
@@ -390,6 +391,30 @@ function Editor({ room, walls, elements, routes, circuits, photos, back, project
                   void run(deleteElementCommand(ctx, selectedElement, `Eliminar ${ELEMENT_TYPES[selectedElement.type].label.toLowerCase()}`));
                 }}
                 onReview={(status) => void run(reviewCommand(selectedElement, status))}
+              />
+            </Card>
+          )}
+          {selectedElement && elementPoint(selectedElement) && selectedElement.status !== 'rejected' && (
+            <Card>
+              <RouteOptionsPanel
+                key={selectedElement.id}
+                source={selectedElement}
+                elements={visible}
+                layout={layout}
+                structural={structural}
+                defaultChannel={channel}
+                onUse={(option, ch, toId) => {
+                  const input = {
+                    roomId: room.id,
+                    channelType: ch,
+                    nominalDiameterMm: diameter ? Number(diameter) : null,
+                    path: [...option.path],
+                    circuitId: selectedElement.circuit_id ?? (circuitId || null),
+                    fromElementId: selectedElement.id,
+                    toElementId: toId,
+                  };
+                  void run(addRouteCommand(ctx, input, `Recorrido: ${option.label.toLowerCase()}`, (row) => setSelection({ kind: 'route', id: row.id })));
+                }}
               />
             </Card>
           )}

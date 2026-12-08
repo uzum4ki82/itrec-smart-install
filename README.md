@@ -4,7 +4,7 @@ PWA profesional de ITREC para replanteo, mediciones y presupuestos de instalacio
 
 > La IA propone. El motor geométrico calcula. El instalador valida.
 
-**Estado:** FASES 1 a 6 completadas (base técnica y seguridad; identidad y acceso; clientes, proyectos, habitaciones y paredes sin conexión; fotografías y calibración; motor geométrico y editor; IA intercambiable, pendiente de activar proveedor). Siguiente: FASE 7, optimización de recorridos. Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
+**Estado:** FASES 1 a 7 completadas (base técnica y seguridad; identidad y acceso; clientes, proyectos, habitaciones y paredes sin conexión; fotografías y calibración; motor geométrico y editor; IA intercambiable, pendiente de activar proveedor; optimización de recorridos). Siguiente: FASE 8, mediciones y materiales. Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
 
 ## Requisitos
 

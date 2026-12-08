@@ -18,3 +18,5 @@
 | Puertas y ventanas con tamaño | Hoy son puntos; pasar a rectángulos con ancho y alto y evitar rozas a través de ellas | Claude | 7 |
 | Cambios pendientes a elementos borrados | Si un recorrido tiene un cambio sin enviar que apunta a un elemento ya borrado, el servidor lo rechaza (se puede descartar en Inicio) | Claude | 12 |
 | Comprobar la Edge Function | `deno check` y prueba real de `analyze-photo` (este entorno no tiene Deno ni proveedor) | Claude | 6 |
+| Parámetros de diseño configurables | Banda superior (30 cm), holguras junto a huecos y equivalencia de curvas: pasarlos a Ajustes | Claude | 12 |
+| Separación entre canalizaciones | Añadir distancias a otras instalaciones cuando estén verificadas las tablas del REBT | Claude | 8 |

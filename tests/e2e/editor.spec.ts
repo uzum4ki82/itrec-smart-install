@@ -105,6 +105,51 @@ test('en planta coloca un punto de luz en el techo y baja por una pared', async 
   expect(path[1]?.u).toBe(light?.['x_mm']); // bajada perpendicular a la pared
 });
 
+test('propone alternativas de recorrido entre dos elementos y usa la elegida', async ({ page }) => {
+  const place = async (type: string, s: number, v: number) => {
+    await page.getByRole('button', { name: 'Añadir elemento' }).click();
+    await page.getByLabel('Elemento', { exact: true }).selectOption(type);
+    await tapCanvas(page, ELEV, elev(s, v));
+    const panel = page.getByLabel('Propiedades del elemento');
+    await panel.getByLabel('Desde el inicio de la pared A (cm)').fill(String(s / 10));
+    await panel.getByLabel('Desde el inicio de la pared A (cm)').blur();
+    await panel.getByLabel('Altura desde el suelo (cm)').fill(String(v / 10));
+    await panel.getByLabel('Altura desde el suelo (cm)').blur();
+    await expect(panel.getByLabel('Altura desde el suelo (cm)')).toHaveValue(String(v / 10));
+  };
+  await place('socket', 1000, 300);
+  await place('switch', 3000, 1100);
+
+  const options = page.getByLabel('Alternativas de recorrido');
+  await expect(options.getByLabel('Hasta')).toContainText('Enchufe (pared A, 100 cm)');
+  const lShape = options.getByRole('listitem', { name: 'Alternativa: En L: vertical y luego horizontal' });
+  await expect(lShape).toContainText('Canalización280 cm');
+  await expect(lShape.getByLabel('Mejor en')).toContainText('Menos roza');
+  // Por el techo sin falso techo: rozaría el forjado y no se puede usar.
+  const ceiling = options.getByRole('listitem', { name: 'Alternativa: Por el techo' });
+  await expect(ceiling).toContainText('No viable sin revisión');
+  await expect(ceiling.getByRole('button', { name: 'Usar esta' })).toBeDisabled();
+  await options.getByLabel('Hay falso techo registrable').check();
+  await expect(ceiling.getByRole('button', { name: 'Usar esta' })).toBeEnabled();
+  await expect(ceiling.getByLabel('Mejor en')).toContainText('Más accesible para mantenimiento');
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}/route-options-${test.info().project.name}.png`, fullPage: true });
+
+  await lShape.getByRole('button', { name: 'Usar esta' }).click();
+  await expect(page.getByTestId('route-length')).toHaveText('280 cm');
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.getByTestId('route-length')).toBeHidden();
+  await page.getByRole('button', { name: 'Rehacer' }).click();
+  await expect(page.getByTestId('route-length')).toHaveText('280 cm');
+
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  const els = rowsOf(store, 'elements');
+  const sw = els.find((e) => e['type'] === 'switch');
+  const so = els.find((e) => e['type'] === 'socket');
+  const [route] = rowsOf(store, 'routes');
+  expect(route).toMatchObject({ from_element_id: sw?.['id'], to_element_id: so?.['id'], channel_type: 'embedded_tube' });
+  expect((route?.['path'] as { u: number; v: number }[]).map((p) => [p.u, p.v])).toEqual([[3000, 1100], [3000, 300], [1000, 300]]);
+});
+
 async function openCalibratedPhoto(page: Page) {
   // Foto sintética 1600 × 1200: la pared A (400 × 250 cm) ocupa (200,150)–(1400,1050).
   const dataUrl = await page.evaluate(() => {
