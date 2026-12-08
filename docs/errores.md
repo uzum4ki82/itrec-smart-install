@@ -8,3 +8,5 @@
 | 2026-12-08 | Insignia de conexión con poco contraste sobre la cabecera azul en Android | Colores pensados para fondo claro | Corregido |
 | 2026-12-08 | Tras «Cerrar sesión» la pantalla de acceso mostraba `?volver=/ajustes` | La ruta protegida redirigía antes que la navegación explícita | Corregido (FASE 2) |
 | 2026-12-08 | El entorno de desarrollo en la nube no alcanza `*.supabase.co` desde el navegador de pruebas (proxy) | Restricción de red del entorno, no de la app | La prueba contra Supabase real es opcional (`E2E_REAL_SUPABASE=1`) |
+| 2026-12-08 | Sin red, navegar a una pantalla aún no descargada mostraba un error técnico | Carga diferida por rutas antes de que el service worker controle la página | Descarga en segundo plano de todas las pantallas al arrancar y pantalla de error con «Reintentar» |
+| 2026-12-08 | El esqueleto de carga era invisible | Mismo color que el fondo | Color de borde |

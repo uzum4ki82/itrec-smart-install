@@ -1,0 +1,20 @@
+export const loaders = {
+  dashboard: () => import('@/features/dashboard/DashboardScreen'),
+  projects: () => import('@/features/projects/ProjectsScreen'),
+  newProject: () => import('@/features/projects/NewProjectScreen'),
+  projectDetail: () => import('@/features/projects/ProjectDetailScreen'),
+  room: () => import('@/features/rooms/RoomScreen'),
+  clients: () => import('@/features/clients/ClientsScreen'),
+  clientDetail: () => import('@/features/clients/ClientDetailScreen'),
+  settings: () => import('@/features/settings/SettingsScreen'),
+};
+
+/**
+ * Descarga en segundo plano el resto de pantallas tras el arranque, para que la
+ * navegación funcione aunque la conexión se pierda antes de que el service worker
+ * tome el control (primera visita).
+ */
+export function prefetchScreens(): void {
+  for (const load of Object.values(loaders)) void load().catch(() => undefined);
+}
+

@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { prefetchScreens } from '@/app/screenLoaders';
 import { SCREENS } from '@/app/screens';
-import { ConnectionStatus } from '@/ui/ConnectionStatus';
+import { SyncBadge } from '@/features/sync/SyncBadge';
 import { UpdatePrompt } from '@/ui/UpdatePrompt';
 import { Logo, ProductName } from '@/ui/Logo';
 
@@ -15,6 +17,11 @@ function navClass({ isActive }: { isActive: boolean }): string {
 }
 
 export function AppShell() {
+  useEffect(() => {
+    const id = setTimeout(prefetchScreens, 300);
+    return () => clearTimeout(id);
+  }, []);
+
   return (
     <div className="flex h-full flex-col lg:flex-row">
       {/* Menú lateral: Windows y tablet horizontal */}
@@ -46,7 +53,7 @@ export function AppShell() {
             <Logo className="w-28" />
             <ProductName />
           </div>
-          <ConnectionStatus />
+          <SyncBadge />
         </header>
         <UpdatePrompt />
         <main className="min-h-0 flex-1 overflow-y-auto p-4 pb-24 lg:p-8 lg:pb-8">

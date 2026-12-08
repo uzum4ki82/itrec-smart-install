@@ -23,7 +23,9 @@ export const SCREENS = [
   { id: 'login', path: '/acceso', title: 'Acceso', summary: 'Inicio de sesión con correo y contraseña (alta por invitación).', phase: 2, nav: 'none' },
   { id: 'reset-password', path: '/restablecer', title: 'Restablecer contraseña', summary: 'Crear una contraseña nueva desde el enlace recibido por correo.', phase: 2, nav: 'none' },
   { id: 'new-project', path: '/proyectos/nuevo', title: 'Nuevo proyecto', summary: 'Cliente, dirección y tipo de instalación con el mínimo de campos.', phase: 3, nav: 'secondary' },
-  { id: 'rooms', path: '/habitaciones', title: 'Habitaciones', summary: 'Estancias del proyecto y estado de cada pared: sin foto, sin calibrar o lista.', phase: 3, nav: 'secondary' },
+  { id: 'project-detail', path: '/proyectos/:projectId', title: 'Proyecto', summary: 'Datos, estado, observaciones, habitaciones y versiones del proyecto.', phase: 3, nav: 'none' },
+  { id: 'client-detail', path: '/clientes/:clientId', title: 'Cliente', summary: 'Ficha del cliente y sus proyectos.', phase: 3, nav: 'none' },
+  { id: 'rooms', path: '/proyectos/:projectId/habitaciones/:roomId', title: 'Habitación', summary: 'Datos de la estancia y medidas reales de cada pared.', phase: 3, nav: 'none' },
   { id: 'capture', path: '/captura', title: 'Captura fotográfica', summary: 'Cámara o importación, asignación a pared, rotación y recorte conservando el original.', phase: 4, nav: 'secondary' },
   { id: 'measurements', path: '/mediciones', title: 'Mediciones', summary: 'Medidas de pared, calibración por homografía e indicador de calidad.', phase: 4, nav: 'secondary' },
   { id: 'photo-editor', path: '/editor-foto', title: 'Editor de fotografías', summary: 'Elementos y recorridos sobre la foto calibrada, sincronizados con el plano.', phase: 5, nav: 'secondary' },
@@ -36,7 +38,7 @@ export const SCREENS = [
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
 /** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
-export const COMPLETED_PHASE = 2;
+export const COMPLETED_PHASE = 3;
 
 export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
   return screen.phase <= completedPhase;

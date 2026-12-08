@@ -1,23 +1,51 @@
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppShell } from '@/app/AppShell';
 import { PendingScreen } from '@/app/PendingScreen';
 import { NotFound } from '@/app/NotFound';
+import { RouteError } from '@/app/RouteError';
+import { loaders } from '@/app/screenLoaders';
 import { SCREENS, type ScreenDef } from '@/app/screens';
+import { DataProvider } from '@/data/DataProvider';
 import { LoginScreen } from '@/features/auth/LoginScreen';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 import { ResetPasswordScreen } from '@/features/auth/ResetPasswordScreen';
-import { SettingsScreen } from '@/features/settings/SettingsScreen';
+import { LoadingRows } from '@/ui/Page';
+
+/** Carga diferida por pantalla: el arranque solo descarga lo imprescindible. */
+function lazyScreen<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  const Screen = lazy<ComponentType>(async () => ({ default: (await load())[name] as ComponentType }));
+  return (
+    <Suspense fallback={<LoadingRows />}>
+      <Screen />
+    </Suspense>
+  );
+}
 
 const PUBLIC_IDS = new Set(['login', 'reset-password']);
 
-function elementFor(screen: ScreenDef) {
+function elementFor(screen: ScreenDef): ReactNode {
   switch (screen.id) {
     case 'login':
       return <LoginScreen />;
     case 'reset-password':
       return <ResetPasswordScreen />;
+    case 'dashboard':
+      return lazyScreen(loaders.dashboard, 'DashboardScreen');
+    case 'projects':
+      return lazyScreen(loaders.projects, 'ProjectsScreen');
+    case 'new-project':
+      return lazyScreen(loaders.newProject, 'NewProjectScreen');
+    case 'project-detail':
+      return lazyScreen(loaders.projectDetail, 'ProjectDetailScreen');
+    case 'rooms':
+      return lazyScreen(loaders.room, 'RoomScreen');
+    case 'clients':
+      return lazyScreen(loaders.clients, 'ClientsScreen');
+    case 'client-detail':
+      return lazyScreen(loaders.clientDetail, 'ClientDetailScreen');
     case 'settings':
-      return <SettingsScreen />;
+      return lazyScreen(loaders.settings, 'SettingsScreen');
     default:
       return <PendingScreen screen={screen} />;
   }
@@ -33,9 +61,12 @@ export const router = createBrowserRouter([
     path: '/',
     element: (
       <RequireAuth>
-        <AppShell />
+        <DataProvider>
+          <AppShell />
+        </DataProvider>
       </RequireAuth>
     ),
-    children: [...privateRoutes, { path: '*', element: <NotFound /> }],
+    errorElement: <RouteError />,
+    children: [{ errorElement: <RouteError />, children: [...privateRoutes, { path: '*', element: <NotFound /> }] }],
   },
 ]);

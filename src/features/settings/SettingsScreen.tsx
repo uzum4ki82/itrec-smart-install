@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PhaseNotice } from '@/app/PendingScreen';
-import { SCREENS } from '@/app/screens';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useData } from '@/data/DataProvider';
+import type { ProfileRow } from '@/data/model';
+import { updateProfile } from '@/data/repositories/profile';
+import { useLiveQuery } from '@/data/useLiveQuery';
+import { AutoSaveField, parsers } from '@/features/shared/AutoSaveField';
+import { parseVatRate } from './vat';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
-
-const settings = SCREENS.find((s) => s.id === 'settings');
+import { Card, LoadingRows, Page } from '@/ui/Page';
 
 export function SettingsScreen() {
   const { user, signOut } = useAuth();
+  const ctx = useData();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const profile = useLiveQuery(async () => (await ctx.db.profiles.get(ctx.userId)) ?? null, [ctx.db, ctx.userId]);
 
   async function onSignOut() {
     setBusy(true);
@@ -22,15 +27,12 @@ export function SettingsScreen() {
     else setError(result.message);
   }
 
-  return (
-    <section className="mx-auto max-w-3xl" aria-labelledby="settings-title">
-      <h1 id="settings-title" className="text-2xl font-semibold text-itrec-ink">
-        Ajustes
-      </h1>
+  const save = (patch: Partial<ProfileRow>) => updateProfile(ctx, patch);
 
-      <div className="mt-6 rounded-xl border border-itrec-border bg-itrec-surface p-5">
-        <h2 className="text-lg font-semibold">Cuenta</h2>
-        <p className="mt-1 text-itrec-ink-soft">
+  return (
+    <Page title="Ajustes">
+      <Card title="Cuenta">
+        <p className="text-itrec-ink-soft">
           Sesión iniciada como <span className="font-medium text-itrec-ink">{user?.email ?? '—'}</span>
         </p>
         {error && (
@@ -41,15 +43,35 @@ export function SettingsScreen() {
         <Button variant="secondary" loading={busy} className="mt-4" onClick={() => void onSignOut()}>
           Cerrar sesión
         </Button>
-      </div>
+      </Card>
 
-      {settings && (
-        <div className="mt-6">
-          <h2 className="text-lg font-semibold">Empresa y cálculo</h2>
-          <p className="mt-1 text-itrec-ink-soft">{settings.summary}</p>
-          <PhaseNotice phase={settings.phase} />
-        </div>
-      )}
-    </section>
+      <Card title="Datos de empresa">
+        {profile === undefined ? (
+          <LoadingRows />
+        ) : profile === null ? (
+          <p className="text-sm text-itrec-ink-soft">Los datos de empresa se cargarán al sincronizar con el servidor por primera vez.</p>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AutoSaveField label="Nombre de la empresa" text={profile.company_name ?? ''} parse={parsers.optionalText} onSave={(company_name) => save({ company_name })} />
+              <AutoSaveField label="NIF/CIF" text={profile.tax_id ?? ''} parse={parsers.optionalText} onSave={(tax_id) => save({ tax_id })} />
+              <AutoSaveField label="Persona de contacto" text={profile.full_name ?? ''} parse={parsers.optionalText} onSave={(full_name) => save({ full_name })} />
+              <AutoSaveField label="Teléfono" inputMode="tel" text={profile.phone ?? ''} parse={parsers.optionalText} onSave={(phone) => save({ phone })} />
+              <AutoSaveField label="Correo de la empresa" inputMode="email" text={profile.email ?? ''} parse={parsers.optionalEmail} onSave={(email) => save({ email })} />
+              <AutoSaveField label="Dirección" text={profile.address ?? ''} parse={parsers.optionalText} onSave={(address) => save({ address })} />
+              <AutoSaveField
+                label="IVA por defecto (%)"
+                inputMode="decimal"
+                hint="Se propondrá en los presupuestos; se puede cambiar en cada uno."
+                text={String(profile.default_vat_rate).replace('.', ',')}
+                parse={parseVatRate}
+                onSave={(default_vat_rate) => save({ default_vat_rate })}
+              />
+            </div>
+            <p className="mt-3 text-sm text-itrec-ink-soft">Estos datos aparecerán en los documentos y presupuestos (fases 9 y 10).</p>
+          </>
+        )}
+      </Card>
+    </Page>
   );
 }

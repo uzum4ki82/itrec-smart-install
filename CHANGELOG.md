@@ -2,9 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
-## [Sin publicar]
+## [0.3.0] - 2026-12-08 · FASE 3: clientes, proyectos, habitaciones y paredes
+
+### Añadido
+- Clientes: alta, ficha con guardado automático, búsqueda, archivo y proyectos del cliente.
+- Proyectos: alta con código automático `AAAA-NNN`, estado, tipo de instalación, dirección, observaciones, filtros y archivo.
+- Habitaciones con sus paredes (A, B, C…), altura del techo y medidas reales en mm introducidas en cm, m o mm; aviso en paredes estructurales.
+- Versiones inmutables del proyecto con instantánea y motivo.
+- Datos de empresa e IVA por defecto en Ajustes.
+- Funcionamiento sin conexión: base local Dexie por usuario, cola de envío ordenada, control de versión, conflictos visibles y rechazos descartables (ADR 0010).
+- Indicador de cambios pendientes en la cabecera y panel de sincronización en Inicio.
+- Pantalla de error con «Reintentar» si una pantalla no se puede cargar.
+- Pruebas: 62 unitarias y 38 E2E (servidor REST simulado, incluida la reconexión).
 
 ### Cambiado
+- Carga por pantallas y librerías en bloques separados (el bloque inicial pasa de 750 kB a 39 kB más librerías cacheables).
+- «Habitaciones» deja de ser una pantalla suelta y pasa a estar dentro de cada proyecto.
 - Supabase remoto: aplicada la migración 0004 (26 índices compuestos `(clave_padre, owner_id)` en lugar de 24 índices de una columna). El asesor de rendimiento ya no señala claves foráneas sin índice.
 
 ## [0.2.0] - 2026-12-08 · FASE 2: identidad ITREC y acceso
