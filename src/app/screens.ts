@@ -1,0 +1,42 @@
+/**
+ * Registro único de pantallas del MVP.
+ * Cada pantalla declara la fase en la que pasa a ser funcional; mientras no lo sea,
+ * la interfaz la muestra como pendiente (regla: ningún botón decorativo sin función).
+ */
+export type NavSlot = 'primary' | 'secondary' | 'none';
+
+export interface ScreenDef {
+  readonly id: string;
+  readonly path: string;
+  readonly title: string;
+  readonly summary: string;
+  /** Fase del roadmap en la que la pantalla queda operativa. */
+  readonly phase: number;
+  readonly nav: NavSlot;
+}
+
+export const SCREENS = [
+  { id: 'dashboard', path: '/', title: 'Inicio', summary: 'Proyectos recientes, cambios pendientes de sincronizar y acceso rápido a un nuevo proyecto.', phase: 3, nav: 'primary' },
+  { id: 'projects', path: '/proyectos', title: 'Proyectos', summary: 'Lista con búsqueda, filtros por estado y proyectos archivados.', phase: 3, nav: 'primary' },
+  { id: 'clients', path: '/clientes', title: 'Clientes', summary: 'Alta y edición de clientes y consulta de sus proyectos.', phase: 3, nav: 'primary' },
+  { id: 'settings', path: '/ajustes', title: 'Ajustes', summary: 'Datos de empresa, IVA por defecto, holguras, reservas y tablas normativas.', phase: 3, nav: 'primary' },
+  { id: 'login', path: '/acceso', title: 'Acceso', summary: 'Inicio de sesión con correo y contraseña (alta por invitación).', phase: 2, nav: 'none' },
+  { id: 'new-project', path: '/proyectos/nuevo', title: 'Nuevo proyecto', summary: 'Cliente, dirección y tipo de instalación con el mínimo de campos.', phase: 3, nav: 'secondary' },
+  { id: 'rooms', path: '/habitaciones', title: 'Habitaciones', summary: 'Estancias del proyecto y estado de cada pared: sin foto, sin calibrar o lista.', phase: 3, nav: 'secondary' },
+  { id: 'capture', path: '/captura', title: 'Captura fotográfica', summary: 'Cámara o importación, asignación a pared, rotación y recorte conservando el original.', phase: 4, nav: 'secondary' },
+  { id: 'measurements', path: '/mediciones', title: 'Mediciones', summary: 'Medidas de pared, calibración por homografía e indicador de calidad.', phase: 4, nav: 'secondary' },
+  { id: 'photo-editor', path: '/editor-foto', title: 'Editor de fotografías', summary: 'Elementos y recorridos sobre la foto calibrada, sincronizados con el plano.', phase: 5, nav: 'secondary' },
+  { id: 'plan-editor', path: '/editor-plano', title: 'Editor de planos 2D', summary: 'Planta y alzados desarrollados a escala con deshacer y rehacer.', phase: 5, nav: 'secondary' },
+  { id: 'materials', path: '/materiales', title: 'Materiales', summary: 'Catálogo editable con precios introducidos por ITREC e importación CSV.', phase: 9, nav: 'secondary' },
+  { id: 'estimates', path: '/presupuestos', title: 'Presupuestos', summary: 'Materiales, mano de obra, desplazamientos, descuentos, base imponible, IVA y total.', phase: 9, nav: 'secondary' },
+  { id: 'documents', path: '/documentos', title: 'Documentos', summary: 'Foto anotada, plano 2D, materiales, mediciones y presupuesto en PDF.', phase: 10, nav: 'secondary' },
+] as const satisfies readonly ScreenDef[];
+
+export type ScreenId = (typeof SCREENS)[number]['id'];
+
+/** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
+export const COMPLETED_PHASE = 1;
+
+export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
+  return screen.phase <= completedPhase;
+}
