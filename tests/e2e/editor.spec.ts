@@ -150,6 +150,50 @@ test('propone alternativas de recorrido entre dos elementos y usa la elegida', a
   expect((route?.['path'] as { u: number; v: number }[]).map((p) => [p.u, p.v])).toEqual([[3000, 1100], [3000, 300], [1000, 300]]);
 });
 
+test('calcula las mediciones del proyecto con su origen', async ({ page }) => {
+  await page.getByRole('button', { name: 'Añadir elemento' }).click();
+  await tapCanvas(page, ELEV, elev(1200, 300));
+  const panel = page.getByLabel('Propiedades del elemento');
+  await panel.getByLabel('Desde el inicio de la pared A (cm)').fill('120');
+  await panel.getByLabel('Desde el inicio de la pared A (cm)').blur();
+  await panel.getByLabel('Altura desde el suelo (cm)').fill('30');
+  await panel.getByLabel('Altura desde el suelo (cm)').blur();
+  await expect(panel.getByLabel('Altura desde el suelo (cm)')).toHaveValue('30');
+
+  await page.getByRole('button', { name: 'Trazar recorrido' }).click();
+  await page.getByRole('button', { name: 'Nuevo circuito' }).click();
+  await expect(page.getByLabel('Circuito', { exact: true })).toHaveValue(/.+/);
+  await tapCanvas(page, ELEV, elev(1200, 300));
+  await tapCanvas(page, ELEV, elev(1230, 2560));
+  await page.getByRole('button', { name: 'Terminar recorrido' }).click();
+  await expect(page.getByTestId('route-length')).toHaveText('220 cm');
+
+  // Sin sección, el cable no se calcula y se avisa.
+  await page.getByRole('link', { name: 'Dormitorio' }).click();
+  await page.getByRole('link', { name: 'Obra con diseño' }).click();
+  await page.getByRole('link', { name: 'Ver mediciones' }).click();
+  await expect(page.getByLabel('Datos que faltan')).toContainText('Circuitos sin sección');
+  await expect(page.getByRole('listitem', { name: 'Roza en pared' }).getByTestId('purchase')).toHaveText('3 m');
+  await expect(page.getByRole('listitem', { name: 'Roza en pared' }).getByTestId('breakdown')).toContainText('Geométrica 2,20 m');
+
+  await page.getByRole('link', { name: 'Obra con diseño' }).click();
+  await page.getByRole('listitem', { name: 'Circuito C1' }).getByLabel('Sección').selectOption('2.5');
+  await page.getByRole('link', { name: 'Ver mediciones' }).click();
+  await expect(page.getByLabel('Datos que faltan')).toBeHidden();
+  const phase = page.getByRole('listitem', { name: 'Conductor 2,5 mm² · fase' });
+  await expect(phase.getByTestId('breakdown')).toHaveText('Geométrica 2,20 m · Reserva 0,40 m · Instalada 2,60 m · Desperdicio 0,00 m');
+  await expect(page.getByRole('listitem', { name: 'Conductor 2,5 mm² · protección' })).toBeVisible();
+  await expect(page.getByRole('listitem', { name: 'Tubo corrugado empotrado Ø20 mm' }).getByTestId('purchase')).toHaveText('3 m');
+  await expect(page.getByRole('listitem', { name: 'Enchufe', exact: true }).getByTestId('purchase')).toHaveText('1 ud');
+  const box = page.getByRole('listitem', { name: 'Caja de mecanismo' });
+  await expect(box).toContainText('Deducido');
+  await phase.getByText('Origen (1)').click();
+  await expect(phase.getByRole('link')).toHaveText('Dormitorio · recorrido de tubo empotrado (roza) (enchufe), 2,20 m');
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}/quantities-${test.info().project.name}.png`, fullPage: true });
+  await phase.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Editor · Dormitorio' })).toBeVisible();
+});
+
 async function openCalibratedPhoto(page: Page) {
   // Foto sintética 1600 × 1200: la pared A (400 × 250 cm) ocupa (200,150)–(1400,1050).
   const dataUrl = await page.evaluate(() => {

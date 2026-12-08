@@ -58,6 +58,8 @@ function elementFor(screen: ScreenDef): ReactNode {
       return lazyScreen(loaders.roomEditor, 'RoomEditorScreen');
     case 'plan-editor':
       return lazyScreen(loaders.editorPicker, 'PlanEditorScreen');
+    case 'project-quantities':
+      return lazyScreen(loaders.quantities, 'ProjectQuantitiesScreen');
     case 'photo-editor':
       return lazyScreen(loaders.editorPicker, 'PhotoEditorScreen');
     default:

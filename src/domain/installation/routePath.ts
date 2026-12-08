@@ -71,6 +71,29 @@ export function measureRoute(layout: RoomLayout, path: readonly PathPoint[]): Ro
   return { lengthMm, segments, valid: path.length >= 2 && segments.every((s) => s.valid) };
 }
 
+export interface SurfaceBreakdown extends RouteMeasure {
+  /** Longitud por paredes (incluye las bajadas y subidas). */
+  readonly wallMm: number;
+  readonly ceilingMm: number;
+  readonly floorMm: number;
+}
+
+/** Reparte la longitud de un recorrido entre paredes, techo y suelo. */
+export function surfaceBreakdown(layout: RoomLayout, path: readonly PathPoint[]): SurfaceBreakdown {
+  const m = measureRoute(layout, path);
+  let wallMm = 0;
+  let ceilingMm = 0;
+  let floorMm = 0;
+  m.segments.forEach((seg, i) => {
+    const a = path[i] as PathPoint;
+    const b = path[i + 1] as PathPoint;
+    if (a.surface === 'wall' && b.surface === 'wall') wallMm += seg.lengthMm;
+    else if (a.surface === 'floor' || b.surface === 'floor') floorMm += seg.lengthMm;
+    else ceilingMm += seg.lengthMm;
+  });
+  return { ...m, wallMm, ceilingMm, floorMm };
+}
+
 /** Coordenadas en el desarrollo de alzados (s a lo largo del perímetro, v altura). */
 export function toDeveloped(layout: RoomLayout, p: Extract<PathPoint, { surface: 'wall' }>): { s: number; v: number } | null {
   const wall = wallById(layout, p.wall_id);

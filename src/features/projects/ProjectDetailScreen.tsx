@@ -94,6 +94,12 @@ function ProjectDetail({ project }: { readonly project: ProjectRow }) {
 
       <RoomsSection projectId={project.id} />
       <CircuitsSection projectId={project.id} />
+      <Card title="Mediciones">
+        <p className="mb-3 text-sm text-itrec-ink-soft">Rozas, tubos, cable por circuito y sección, cajas y mecanismos de todo el proyecto, calculados con lo aceptado.</p>
+        <Link to={`/proyectos/${project.id}/mediciones`} className="inline-flex min-h-12 items-center font-semibold text-itrec-electric-700 hover:underline">
+          Ver mediciones
+        </Link>
+      </Card>
       <VersionsSection projectId={project.id} />
     </Page>
   );

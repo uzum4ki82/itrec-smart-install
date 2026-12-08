@@ -13,6 +13,7 @@ export const loaders = {
   measurements: () => import('@/features/photos/MeasurementsScreen'),
   roomEditor: () => import('@/features/editor/RoomEditorScreen'),
   editorPicker: () => import('@/features/editor/EditorPickerScreen'),
+  quantities: () => import('@/features/quantities/ProjectQuantitiesScreen'),
 };
 
 /**

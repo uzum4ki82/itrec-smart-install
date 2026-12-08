@@ -1,7 +1,7 @@
 import type { Point } from '@/domain/geometry/homography';
 import type { RoomLayout, WallGeometry } from './roomLayout';
 import { wallPointInPlan } from './roomLayout';
-import { measureRoute, type PathPoint } from './routePath';
+import { surfaceBreakdown, type PathPoint } from './routePath';
 import type { DesignWarning } from './rules';
 import { developedPoint, planPoint, wallSegmentAngles } from './views';
 
@@ -122,18 +122,8 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 function analyse(req: RouteRequest, id: RouteOption['id'], label: string, raw: readonly PathPoint[]): RouteOption {
   const { layout } = req;
   const path = simplifyPath(layout, raw);
-  const m = measureRoute(layout, path);
-  let wallMm = 0;
-  let ceilingMm = 0;
-  let floorMm = 0;
-  for (let i = 0; i < m.segments.length; i++) {
-    const a = path[i] as PathPoint;
-    const b = path[i + 1] as PathPoint;
-    const len = m.segments[i]?.lengthMm ?? 0;
-    if (a.surface === 'wall' && b.surface === 'wall') wallMm += len;
-    else if (a.surface === 'floor' || b.surface === 'floor') floorMm += len;
-    else ceilingMm += len;
-  }
+  const m = surfaceBreakdown(layout, path);
+  const { wallMm, ceilingMm, floorMm } = m;
   const walls = wallsOnRoute(layout, path);
   const embedded = req.channel === 'embedded_tube';
   const warnings: DesignWarning[] = [];

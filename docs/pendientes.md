@@ -20,3 +20,5 @@
 | Comprobar la Edge Function | `deno check` y prueba real de `analyze-photo` (este entorno no tiene Deno ni proveedor) | Claude | 6 |
 | Parámetros de diseño configurables | Banda superior (30 cm), holguras junto a huecos y equivalencia de curvas: pasarlos a Ajustes | Claude | 12 |
 | Separación entre canalizaciones | Añadir distancias a otras instalaciones cuando estén verificadas las tablas del REBT | Claude | 8 |
+| Dimensionamiento eléctrico | Intensidad admisible, caída de tensión y protecciones por circuito con tablas del REBT verificadas | Claude | 12 |
+| Material auxiliar | Abrazaderas, tacos, yeso, bornas: desde el catálogo con reglas editables | Claude | 9 |

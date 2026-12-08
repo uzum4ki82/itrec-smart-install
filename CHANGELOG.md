@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.8.0] - 2026-12-08 · FASE 8: mediciones
+
+### Añadido
+- Mediciones del proyecto (`/proyectos/:id/mediciones`): rozas, canalizaciones por tipo y diámetro, conductores por sección y función, cajas, mecanismos y accesorios, solo con lo aceptado.
+- Cada línea separa cantidad geométrica, reserva, instalada, desperdicio y compra, y enlaza a los elementos y recorridos de origen.
+- Avisos de datos que faltan: recorridos sin circuito, circuitos sin sección, tubos sin diámetro, propuestas sin revisar y tubo empotrado por techo.
+
+### Cambiado
+- El reparto de longitudes entre paredes, techo y suelo se comparte entre las alternativas de recorrido y las mediciones.
+
 ## [0.7.0] - 2026-12-08 · FASE 7: optimización de recorridos
 
 ### Añadido
