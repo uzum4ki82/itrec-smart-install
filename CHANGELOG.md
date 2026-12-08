@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.6.0] - 2026-12-08 · FASE 6: IA intercambiable
+
+### Añadido
+- Contrato de análisis de fotos validado con Zod, sin campos de medida, compartido por servidor y cliente.
+- Edge Function `analyze-photo` con proveedor intercambiable, límite diario y registro en `ai_analyses` (no desplegada; proveedor sin activar).
+- Propuestas de IA en el editor: en morado, con confianza, sin contar hasta aceptarlas; aceptar o rechazar una a una o todas, con deshacer.
+
 ## [0.5.0] - 2026-12-08 · FASE 5: motor geométrico y editor
 
 ### Añadido

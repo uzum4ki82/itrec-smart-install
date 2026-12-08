@@ -23,3 +23,4 @@ export interface DesignViewProps {
 export const NAVY = '#183250';
 export const STRUCTURAL = '#b91c1c';
 export const DRAFT = '#f59e0b';
+export const PROPOSAL = '#7c3aed';

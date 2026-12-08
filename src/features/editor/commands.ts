@@ -39,7 +39,9 @@ export function addElementCommand(
   };
 }
 
-type ElementPatch = Partial<Pick<ElementRow, 'surface' | 'wall_id' | 'u_mm' | 'v_mm' | 'x_mm' | 'y_mm' | 'type' | 'circuit_id' | 'notes'>>;
+export type ElementPatch = Partial<
+  Pick<ElementRow, 'surface' | 'wall_id' | 'u_mm' | 'v_mm' | 'x_mm' | 'y_mm' | 'type' | 'circuit_id' | 'notes' | 'status' | 'validated_by' | 'validated_at' | 'origin'>
+>;
 
 export function updateElementCommand(ctx: RepoContext, id: string, before: ElementPatch, after: ElementPatch, label: string): Command {
   return {
@@ -97,5 +99,18 @@ export function deleteRouteCommand(ctx: RepoContext, row: RouteRow, label: strin
     label,
     redo: () => deleteRoute(ctx, row.id),
     undo: () => restoreRow(ctx, 'routes', row),
+  };
+}
+
+/** Varias órdenes como una sola (p. ej. «Aceptar todas las propuestas»). */
+export function batchCommand(label: string, commands: readonly Command[]): Command {
+  return {
+    label,
+    async redo() {
+      for (const c of commands) await c.redo();
+    },
+    async undo() {
+      for (const c of [...commands].reverse()) await c.undo();
+    },
   };
 }

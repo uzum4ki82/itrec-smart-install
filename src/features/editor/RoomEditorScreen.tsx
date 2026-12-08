@@ -5,13 +5,14 @@ import { measureRoute, type PathPoint } from '@/domain/installation/routePath';
 import { formatLength } from '@/domain/units/length';
 import { useData } from '@/data/DataProvider';
 import type { ChannelType, CircuitRow, ElementRow, ElementType, PhotoRow, RoomRow, RouteRow, WallRow } from '@/data/model';
-import { createCircuit, routePath } from '@/data/repositories/installation';
+import { createCircuit, reviewPatch, routePath } from '@/data/repositories/installation';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card, EmptyState, LoadingRows, Page } from '@/ui/Page';
 import { SelectField } from '@/ui/SelectField';
-import { addElementCommand, addRouteCommand, deleteElementCommand, deleteRouteCommand, updateElementCommand, updateRouteCommand } from './commands';
+import { addElementCommand, addRouteCommand, batchCommand, deleteElementCommand, deleteRouteCommand, updateElementCommand, updateRouteCommand, type ElementPatch } from './commands';
+import { AiPanel } from './AiPanel';
 import { EditHistory, type Command } from './history';
 import { CHANNEL_OPTIONS, CHANNELS, DIAMETER_OPTIONS, ELEMENT_TYPES, ELEMENT_TYPE_OPTIONS } from './labels';
 import { elementPoint, placementOf, placementPatch, snapNext, snapToGrid } from './points';
@@ -148,10 +149,22 @@ function Editor({ room, walls, elements, routes, circuits, photos, back, project
     setDraftLinks((l) => (draft.length === 0 ? { from: elementId, to: null } : { ...l, to: elementId }));
   }
 
+  // Lo rechazado no se dibuja (se conserva para la trazabilidad y para deshacer).
+  const visible = useMemo(() => elements.filter((e) => e.status !== 'rejected'), [elements]);
+  const pending = useMemo(() => elements.filter((e) => e.status === 'proposed'), [elements]);
+
+  function reviewCommand(e: ElementRow, status: 'accepted' | 'rejected'): Command {
+    const after: ElementPatch = { ...reviewPatch(ctx.userId, status) };
+    // Lo que la IA marcó como desconocido pasa a confirmado por el instalador al aceptarlo.
+    if (status === 'accepted' && e.origin === 'unknown' && e.type !== 'obstacle' && e.type !== 'inspection_zone') after.origin = 'user_confirmed';
+    const before: ElementPatch = { status: e.status, validated_by: e.validated_by, validated_at: e.validated_at, origin: e.origin };
+    return updateElementCommand(ctx, e.id, before, after, status === 'accepted' ? 'Aceptar propuesta' : 'Rechazar propuesta');
+  }
+
   const viewProps: DesignViewProps = {
     layout,
     structural,
-    elements,
+    elements: visible,
     routes,
     draft,
     selection,
@@ -376,6 +389,7 @@ function Editor({ room, walls, elements, routes, circuits, photos, back, project
                   setSelection(null);
                   void run(deleteElementCommand(ctx, selectedElement, `Eliminar ${ELEMENT_TYPES[selectedElement.type].label.toLowerCase()}`));
                 }}
+                onReview={(status) => void run(reviewCommand(selectedElement, status))}
               />
             </Card>
           )}
@@ -399,6 +413,16 @@ function Editor({ room, walls, elements, routes, circuits, photos, back, project
               />
             </Card>
           )}
+          {view === 'foto' && photo && (
+            <AiPanel
+              photo={photo}
+              layout={layout}
+              roomId={room.id}
+              pending={pending}
+              run={run}
+              onReviewAll={(status) => void run(batchCommand(status === 'accepted' ? 'Aceptar propuestas' : 'Rechazar propuestas', pending.map((e) => reviewCommand(e, status))))}
+            />
+          )}
           <Summary layout={layout} elements={elements} routes={routes} />
         </aside>
       </div>
@@ -408,12 +432,15 @@ function Editor({ room, walls, elements, routes, circuits, photos, back, project
 
 function Summary({ layout, elements, routes }: { readonly layout: ReturnType<typeof buildRoomLayout>; readonly elements: readonly ElementRow[]; readonly routes: readonly RouteRow[] }) {
   const byType = new Map<ElementType, number>();
-  for (const e of elements) byType.set(e.type, (byType.get(e.type) ?? 0) + 1);
+  const accepted = elements.filter((e) => e.status === 'accepted');
+  const proposals = elements.filter((e) => e.status === 'proposed').length;
+  for (const e of accepted) byType.set(e.type, (byType.get(e.type) ?? 0) + 1);
   const byChannel = new Map<ChannelType, number>();
   for (const r of routes) byChannel.set(r.channel_type, (byChannel.get(r.channel_type) ?? 0) + measureRoute(layout, routePath(r)).lengthMm);
   return (
     <Card title="Resumen de la habitación">
-      {elements.length === 0 && routes.length === 0 ? (
+      {proposals > 0 && <p className="mb-2 text-sm font-medium text-state-proposal">{proposals} {proposals === 1 ? 'propuesta' : 'propuestas'} de IA sin validar (no cuentan).</p>}
+      {accepted.length === 0 && routes.length === 0 ? (
         <p className="text-sm text-itrec-ink-soft">Aún no hay nada dibujado.</p>
       ) : (
         <ul className="flex flex-col gap-1 text-sm" aria-label="Resumen de la habitación">

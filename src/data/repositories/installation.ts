@@ -1,3 +1,4 @@
+import type { Proposal } from '@/domain/ai/proposals';
 import type { PathPoint } from '@/domain/installation/routePath';
 import type { ChannelType, CircuitRow, ElementRow, ElementType, RouteRow, SyncTable, RowByTable } from '@/data/model';
 import { deleteLocal, insertLocal, updateLocal, UNSYNCED_VERSION } from '@/data/sync/mutations';
@@ -183,6 +184,40 @@ export async function deleteCircuit({ db }: RepoContext, id: string): Promise<vo
   for (const e of await db.elements.where('circuit_id').equals(id).toArray()) await updateLocal(db, 'elements', e.id, { circuit_id: null });
   for (const r of await db.routes.where('circuit_id').equals(id).toArray()) await updateLocal(db, 'routes', r.id, { circuit_id: null });
   await deleteLocal(db, 'circuits', id);
+}
+
+/** Propuestas de la IA sobre una pared: entran como «proposed» y no cuentan hasta aceptarlas. */
+export async function addProposals(
+  { db, userId }: RepoContext,
+  input: { roomId: string; wallId: string; analysisId: string; proposals: readonly Proposal[] },
+): Promise<ElementRow[]> {
+  const rows: ElementRow[] = input.proposals.map((p) => ({
+    ...baseFields(userId),
+    ...placementFields({ surface: 'wall', wallId: input.wallId, u: p.u, v: p.v }),
+    id: newId(),
+    room_id: input.roomId,
+    circuit_id: null,
+    source_analysis_id: input.analysisId,
+    type: p.type,
+    width_mm: null,
+    height_mm: null,
+    properties: {},
+    origin: p.origin,
+    status: 'proposed',
+    confidence: Math.round(p.confidence * 1000) / 1000,
+    validated_by: null,
+    validated_at: null,
+    notes: optionalText(p.note),
+  }));
+  await db.transaction('rw', db.elements, db.outbox, async () => {
+    for (const row of rows) await insertLocal(db, 'elements', row);
+  });
+  return rows;
+}
+
+/** Campos para aceptar (firmado por el instalador) o rechazar una propuesta. */
+export function reviewPatch(userId: string, status: 'accepted' | 'rejected' | 'proposed'): Pick<ElementRow, 'status' | 'validated_by' | 'validated_at'> {
+  return status === 'accepted' ? { status, validated_by: userId, validated_at: new Date().toISOString() } : { status, validated_by: null, validated_at: null };
 }
 
 type DesignTable = Extract<SyncTable, 'elements' | 'routes'>;

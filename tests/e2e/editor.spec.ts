@@ -105,7 +105,7 @@ test('en planta coloca un punto de luz en el techo y baja por una pared', async 
   expect(path[1]?.u).toBe(light?.['x_mm']); // bajada perpendicular a la pared
 });
 
-test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page }) => {
+async function openCalibratedPhoto(page: Page) {
   // Foto sintética 1600 × 1200: la pared A (400 × 250 cm) ocupa (200,150)–(1400,1050).
   const dataUrl = await page.evaluate(() => {
     const c = document.createElement('canvas');
@@ -118,7 +118,6 @@ test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page })
     g.fillRect(200, 150, 1200, 900);
     return c.toDataURL('image/jpeg', 0.9);
   });
-  const PHOTO = { w: 1600, h: 1200 };
   await page.getByRole('link', { name: 'Dormitorio' }).click();
   await page.getByRole('listitem', { name: 'Pared A' }).getByRole('link', { name: /Fotos/ }).click();
   await page.getByLabel('Importar fotos').setInputFiles({ name: 'pared.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(dataUrl.split(',')[1] as string, 'base64') });
@@ -132,6 +131,12 @@ test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page })
   await page.getByRole('link', { name: 'Dormitorio' }).click();
   await page.getByRole('link', { name: 'Abrir editor' }).click();
   await page.getByRole('button', { name: 'Foto', exact: true }).click();
+}
+
+const PHOTO = { w: 1600, h: 1200 };
+
+test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page }) => {
+  await openCalibratedPhoto(page);
   await page.getByRole('button', { name: 'Añadir elemento' }).click();
   await page.getByLabel('Elemento', { exact: true }).selectOption('switch');
   // u = 200 cm → x = 200 + 2000 × 0,3 = 800; v = 110 cm → y = 1050 − 1100 × 0,36 = 654.
@@ -149,4 +154,57 @@ test('dibuja sobre la foto calibrada y aparece en los alzados', async ({ page })
     await page.getByRole('button', { name: 'Alzados', exact: true }).click();
   }
   await expect(page.getByLabel('Propiedades del elemento').getByRole('heading', { name: 'Interruptor' })).toBeVisible();
+});
+
+test('la IA propone, el instalador valida (y sin IA activada se avisa)', async ({ page }) => {
+  let configured = false;
+  await page.route('**/functions/v1/analyze-photo', async (route) => {
+    if (!configured) return route.fulfill({ status: 503, json: { code: 'provider_not_configured', message: 'El análisis con IA no está activado.' } });
+    // Enchufe visible en u ≈ 200 cm, v ≈ 30 cm; interruptor propuesto; una ventana fuera de la pared.
+    return route.fulfill({
+      json: {
+        analysis_id: '11111111-1111-4111-8111-111111111111',
+        valid: true,
+        errors: null,
+        analysis: {
+          items: [
+            { type: 'socket', x: 0.5, y: (1050 - 108) / 1200, certainty: 'visible', confidence: 0.92, note: 'Enchufe doble' },
+            { type: 'window', x: 0.02, y: 0.5, certainty: 'visible', confidence: 0.8, note: 'Ventana' },
+          ],
+          suggestions: [{ type: 'switch', x: 0.25, y: (1050 - 396) / 1200, confidence: 0.6, reason: 'Junto a la puerta' }],
+          questions: ['¿Dónde está el cuadro general?'],
+          limitations: ['No se ve el interior de la pared'],
+        },
+      },
+    });
+  });
+  await openCalibratedPhoto(page);
+  await page.getByRole('button', { name: 'Analizar foto con IA' }).click();
+  await expect(page.getByText('El análisis con IA todavía no está activado')).toBeVisible();
+
+  configured = true;
+  await page.getByRole('button', { name: 'Analizar foto con IA' }).click();
+  const result = page.getByLabel('Resultado del análisis');
+  await expect(result).toContainText('2 propuestas · 1 fuera de la pared calibrada');
+  await expect(result).toContainText('¿Dónde está el cuadro general?');
+  const summary = page.getByLabel('Resumen de la habitación', { exact: true }).first();
+  await expect(page.getByText('2 propuestas de IA sin validar (no cuentan).')).toBeVisible();
+  await expect(page.getByText('Aún no hay nada dibujado.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Aceptar las 2 propuestas' }).click();
+  await expect(summary).toContainText('Enchufe: 1');
+  await expect(summary).toContainText('Interruptor: 1');
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.getByText('2 propuestas de IA sin validar (no cuentan).')).toBeVisible();
+  await page.getByRole('button', { name: 'Rehacer' }).click();
+  await expect(summary).toContainText('Enchufe: 1');
+
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  const rows = rowsOf(store, 'elements');
+  expect(rows).toHaveLength(2);
+  const socket = rows.find((r) => r['type'] === 'socket');
+  expect(socket).toMatchObject({ origin: 'ai_detected', status: 'accepted', source_analysis_id: '11111111-1111-4111-8111-111111111111', confidence: 0.92 });
+  expect(Math.abs(Number(socket?.['u_mm']) - 2000)).toBeLessThan(30);
+  expect(Math.abs(Number(socket?.['v_mm']) - 300)).toBeLessThan(30);
+  expect(rows.find((r) => r['type'] === 'switch')).toMatchObject({ origin: 'ai_estimated', status: 'accepted' });
 });

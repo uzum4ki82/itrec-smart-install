@@ -6,10 +6,12 @@ import { getSupabase } from './supabase/client';
 import { createSupabaseGateway } from './supabase/gateway';
 import { SyncEngine, type SyncState } from './sync/engine';
 import type { RemoteGateway } from './sync/gateway';
+import { createSupabaseAiGateway, type AiGateway } from './ai/aiGateway';
 
 interface DataContextValue extends RepoContext {
   readonly engine: SyncEngine;
   readonly remote: RemoteGateway;
+  readonly ai: AiGateway;
   /** Pide una sincronización (se agrupa con las que ya estén en curso). */
   requestSync(): void;
 }
@@ -27,14 +29,16 @@ export function DataProvider({ children }: { readonly children: ReactNode }) {
   const value = useMemo<DataContextValue | null>(() => {
     if (!userId) return null;
     const db = new LocalDb(userId);
-    const remote = createSupabaseGateway(getSupabase());
+    const supabase = getSupabase();
+    const remote = createSupabaseGateway(supabase);
+    const ai = createSupabaseAiGateway(supabase, import.meta.env.VITE_SUPABASE_URL ?? '', import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '');
     const engine = new SyncEngine(db, remote);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const requestSync = () => {
       clearTimeout(timer);
       timer = setTimeout(() => void engine.sync(), DEBOUNCE_MS);
     };
-    return { db, userId, remote, engine, requestSync };
+    return { db, userId, remote, ai, engine, requestSync };
   }, [userId]);
 
   useEffect(() => {

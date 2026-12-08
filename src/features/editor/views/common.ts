@@ -4,7 +4,7 @@ import type { Handle, Polyline } from '@/features/photos/PhotoCanvas';
 import { routePath } from '@/data/repositories/installation';
 import { CHANNELS, ELEMENT_TYPES } from '../labels';
 import { elementPoint } from '../points';
-import { DRAFT, type DesignViewProps } from './types';
+import { DRAFT, PROPOSAL, type DesignViewProps } from './types';
 
 /** Proyección de un punto del modelo a la vista (null si no se ve en ella). */
 export type Project = (p: PathPoint) => Point | null;
@@ -18,7 +18,15 @@ export function elementHandles(props: DesignViewProps, project: Project): Handle
     const p = mp ? project(mp) : null;
     if (!p) continue;
     const t = ELEMENT_TYPES[e.type];
-    out.push({ id: `el:${e.id}`, point: p, label: t.short, color: t.color, selected: props.selection?.kind === 'element' && props.selection.id === e.id });
+    // Las propuestas de IA se ven en morado y con «?» hasta que el instalador las acepta.
+    const proposed = e.status === 'proposed';
+    out.push({
+      id: `el:${e.id}`,
+      point: p,
+      label: proposed ? `${t.short}?` : t.short,
+      color: proposed ? PROPOSAL : t.color,
+      selected: props.selection?.kind === 'element' && props.selection.id === e.id,
+    });
   }
   return out;
 }

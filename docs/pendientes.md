@@ -7,7 +7,7 @@
 | Descarga incremental | Pasar de descarga completa a incremental con borrados registrados cuando crezca el volumen (fotos) | Claude | 4 |
 | URL de producción | Añadir la URL definitiva de la app en Supabase → Authentication → URL Configuration cuando se despliegue | Oscar | 11 |
 | Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | Claude | 5 |
-| Clave de IA | Decidir proveedor, obtener clave y aprobar coste por análisis | Oscar | 6 |
+| Clave de IA | Decidir proveedor y modelo, obtener clave y aprobar coste por análisis; después desplegar `analyze-photo` y guardar los secretos | Oscar / Claude | 6 |
 | Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
 | Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
 | TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |
@@ -17,3 +17,4 @@
 | Prueba real del editor | Dibujar una habitación real en el móvil (alzados, planta y foto) | Oscar | 5 |
 | Puertas y ventanas con tamaño | Hoy son puntos; pasar a rectángulos con ancho y alto y evitar rozas a través de ellas | Claude | 7 |
 | Cambios pendientes a elementos borrados | Si un recorrido tiene un cambio sin enviar que apunta a un elemento ya borrado, el servidor lo rechaza (se puede descartar en Inicio) | Claude | 12 |
+| Comprobar la Edge Function | `deno check` y prueba real de `analyze-photo` (este entorno no tiene Deno ni proveedor) | Claude | 6 |

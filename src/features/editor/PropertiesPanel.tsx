@@ -52,6 +52,7 @@ export function ElementPanel({
   onChange,
   onMove,
   onDelete,
+  onReview,
 }: {
   readonly element: ElementRow;
   readonly layout: RoomLayout;
@@ -59,6 +60,7 @@ export function ElementPanel({
   readonly onChange: (patch: { type?: ElementType; circuit_id?: string | null }) => void;
   readonly onMove: (p: PathPoint) => void;
   readonly onDelete: () => void;
+  readonly onReview: (status: 'accepted' | 'rejected') => void;
 }) {
   const point = elementPoint(element);
   const wall = point?.surface === 'wall' ? layout.walls.find((w) => w.id === point.wall_id) : undefined;
@@ -67,7 +69,20 @@ export function ElementPanel({
       <h3 className="text-lg font-semibold">{ELEMENT_TYPES[element.type].label}</h3>
       <p className="text-sm text-itrec-ink-soft">
         {ORIGIN[element.origin]} · {STATUS[element.status]}
+        {element.confidence !== null && ` · confianza ${Math.round(element.confidence * 100)} %`}
       </p>
+      {element.notes && <p className="text-sm">{element.notes}</p>}
+      {element.status === 'proposed' && (
+        <div className="flex flex-col gap-2 rounded-lg border border-state-proposal/40 bg-state-proposal/5 p-3">
+          <p className="text-sm">Propuesta sin validar: comprueba la posición y el tipo antes de aceptarla. No cuenta en mediciones hasta entonces.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => onReview('accepted')}>Aceptar propuesta</Button>
+            <Button variant="secondary" onClick={() => onReview('rejected')}>
+              Rechazar propuesta
+            </Button>
+          </div>
+        </div>
+      )}
       <SelectField label="Tipo" value={element.type} options={ELEMENT_TYPE_OPTIONS} onChange={(type) => onChange({ type })} />
       <SelectField label="Circuito" value={element.circuit_id ?? ''} options={circuitOptions(circuits)} onChange={(v) => onChange({ circuit_id: v || null })} />
       {point?.surface === 'wall' && wall && (
