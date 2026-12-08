@@ -13,4 +13,5 @@
 | Clave de IA | Decidir proveedor, obtener clave y aprobar coste por análisis | Oscar | 6 |
 | Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
 | Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
+| Tamaño del bundle | El JS principal supera 500 kB minificado (Supabase incluido): dividir por rutas con import() dinámico | Claude | 3 |
 | TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |
