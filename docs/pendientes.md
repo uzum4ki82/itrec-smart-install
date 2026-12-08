@@ -7,7 +7,6 @@
 | Cuentas | Invitar a los usuarios desde Supabase → Authentication → Users → Invite user | Oscar | 2 |
 | URL de redirección | Añadir la URL final de la app y `http://localhost:5173/restablecer` en Supabase → Authentication → URL Configuration | Oscar | 2 |
 | Prueba real de acceso | Ejecutar `E2E_REAL_SUPABASE=1 npm run test:e2e` desde un equipo con acceso a Supabase | Claude / Oscar | 2 |
-| Migración 0004 | Aplicar en Supabase los índices compuestos (pendiente de confirmación) | Claude | 1 |
 | Gestión de proyectos | Clientes, proyectos, habitaciones, paredes, versiones; Dexie y cola de sincronización | Claude | 3 |
 | Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | Claude | 5 |
 | Clave de IA | Decidir proveedor, obtener clave y aprobar coste por análisis | Oscar | 6 |

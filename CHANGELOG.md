@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [Sin publicar]
+
+### Cambiado
+- Supabase remoto: aplicada la migración 0004 (26 índices compuestos `(clave_padre, owner_id)` en lugar de 24 índices de una columna). El asesor de rendimiento ya no señala claves foráneas sin índice.
+
 ## [0.2.0] - 2026-12-08 · FASE 2: identidad ITREC y acceso
 
 ### Añadido

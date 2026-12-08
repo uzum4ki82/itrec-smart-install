@@ -3,7 +3,7 @@
 | Fecha | Descripción | Causa | Estado |
 | --- | --- | --- | --- |
 | 2026-12-08 | `npm audit`: 2 avisos moderados en `glob`/`minimatch` | Dependencias de desarrollo (cadena de herramientas de build); no llegan al bundle de producción (`npm audit --omit=dev` = 0) | Vigilado; no aplicar `--force` |
-| 2026-12-08 | Asesor de rendimiento de Supabase: 26 claves foráneas compuestas sin índice | Los índices eran de una columna | Corregido en la migración 0004 |
+| 2026-12-08 | Asesor de rendimiento de Supabase: 26 claves foráneas compuestas sin índice | Los índices eran de una columna | Corregido en la migración 0004, aplicada en Supabase el 2026-12-08 desde el editor SQL (la confirmación del MCP no llegaba al usuario) |
 | 2026-12-08 | La navegación lateral de escritorio no era localizable por su nombre accesible | `aria-label` estaba en `<aside>` en lugar de en `<nav>` (detectado por E2E) | Corregido |
 | 2026-12-08 | Insignia de conexión con poco contraste sobre la cabecera azul en Android | Colores pensados para fondo claro | Corregido |
 | 2026-12-08 | Tras «Cerrar sesión» la pantalla de acceso mostraba `?volver=/ajustes` | La ruta protegida redirigía antes que la navegación explícita | Corregido (FASE 2) |
