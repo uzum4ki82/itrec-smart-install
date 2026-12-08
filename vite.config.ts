@@ -13,7 +13,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'brand/*.png'],
       manifest: {
         name: 'ITREC Smart Install',
         short_name: 'Smart Install',
@@ -24,7 +24,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'any',
         background_color: '#ffffff',
-        theme_color: '#0b2545',
+        theme_color: '#183250',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

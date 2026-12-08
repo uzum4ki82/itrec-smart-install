@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 import { SCREENS } from '@/app/screens';
 import { ConnectionStatus } from '@/ui/ConnectionStatus';
 import { UpdatePrompt } from '@/ui/UpdatePrompt';
-import { Logo } from '@/ui/Logo';
+import { Logo, ProductName } from '@/ui/Logo';
 
 const primary = SCREENS.filter((s) => s.nav === 'primary');
 const secondary = SCREENS.filter((s) => s.nav === 'secondary');
@@ -10,7 +10,7 @@ const secondary = SCREENS.filter((s) => s.nav === 'secondary');
 function navClass({ isActive }: { isActive: boolean }): string {
   return [
     'flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium',
-    isActive ? 'bg-itrec-electric/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white',
+    isActive ? 'bg-itrec-navy-600 text-white shadow-[inset_3px_0_0_var(--color-itrec-electric)]' : 'text-white/80 hover:bg-white/10 hover:text-white',
   ].join(' ');
 }
 
@@ -19,7 +19,10 @@ export function AppShell() {
     <div className="flex h-full flex-col lg:flex-row">
       {/* Menú lateral: Windows y tablet horizontal */}
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-itrec-navy p-4 lg:flex">
-        <Logo className="mb-6 px-3" />
+        <div className="mb-6 flex flex-col gap-1 px-3">
+          <Logo className="w-44" />
+          <ProductName />
+        </div>
         <nav className="flex flex-col gap-1" aria-label="Navegación principal">
           {primary.map((s) => (
             <NavLink key={s.id} to={s.path} end={s.path === '/'} className={navClass}>
@@ -39,7 +42,10 @@ export function AppShell() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 bg-itrec-navy px-4 py-3 lg:bg-itrec-surface lg:border-b lg:border-itrec-border">
-          <Logo className="lg:hidden" />
+          <div className="flex items-center gap-3 lg:hidden">
+            <Logo className="w-28" />
+            <ProductName />
+          </div>
           <ConnectionStatus />
         </header>
         <UpdatePrompt />
@@ -59,7 +65,7 @@ export function AppShell() {
             to={s.path}
             end={s.path === '/'}
             className={({ isActive }) =>
-              `flex min-h-14 items-center justify-center text-sm font-medium ${isActive ? 'text-itrec-electric-600' : 'text-itrec-ink-soft'}`
+              `flex min-h-14 items-center justify-center text-sm font-medium ${isActive ? 'text-itrec-electric-700 shadow-[inset_0_3px_0_var(--color-itrec-electric)]' : 'text-itrec-ink-soft'}`
             }
           >
             {s.title}

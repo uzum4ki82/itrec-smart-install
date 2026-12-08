@@ -1,13 +1,16 @@
 # Tareas pendientes
 
-| Tema | Detalle | Fase |
-| --- | --- | --- |
-| Identidad visual | Sustituir colores provisionales y logotipo por los oficiales de ITREC (manual de marca o itrec.es) | 2 |
-| Login | Implementar acceso con Supabase Auth; desactivar el registro público en el panel de Supabase | 2 |
-| Variables de entorno | Crear `.env.local` con la URL y la clave publishable del proyecto | 2 |
-| Gestión de proyectos | Clientes, proyectos, habitaciones, paredes, versiones; Dexie y cola de sincronización | 3 |
-| Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | 5 |
-| Clave de IA | Decidir proveedor, obtener clave y aprobar coste por análisis | 6 |
-| Integración continua | Valorar GitHub Actions (consume minutos del plan) | — |
-| Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | antes del piloto |
-| TypeScript 7 | Migrar cuando typescript-eslint lo soporte | — |
+| Tema | Detalle | Responsable | Fase |
+| --- | --- | --- | --- |
+| Colores de marca | Confirmar `#183250` y `#148ACE` con el manual de marca de ITREC | Oscar | — |
+| Registro público | Desactivar «Allow new users to sign up» en Supabase → Authentication → Sign In / Providers | Oscar | 2 |
+| Cuentas | Invitar a los usuarios desde Supabase → Authentication → Users → Invite user | Oscar | 2 |
+| URL de redirección | Añadir la URL final de la app y `http://localhost:5173/restablecer` en Supabase → Authentication → URL Configuration | Oscar | 2 |
+| Prueba real de acceso | Ejecutar `E2E_REAL_SUPABASE=1 npm run test:e2e` desde un equipo con acceso a Supabase | Claude / Oscar | 2 |
+| Migración 0004 | Aplicar en Supabase los índices compuestos (pendiente de confirmación) | Claude | 1 |
+| Gestión de proyectos | Clientes, proyectos, habitaciones, paredes, versiones; Dexie y cola de sincronización | Claude | 3 |
+| Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | Claude | 5 |
+| Clave de IA | Decidir proveedor, obtener clave y aprobar coste por análisis | Oscar | 6 |
+| Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
+| Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
+| TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |

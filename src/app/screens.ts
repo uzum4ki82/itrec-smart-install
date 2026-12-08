@@ -21,6 +21,7 @@ export const SCREENS = [
   { id: 'clients', path: '/clientes', title: 'Clientes', summary: 'Alta y edición de clientes y consulta de sus proyectos.', phase: 3, nav: 'primary' },
   { id: 'settings', path: '/ajustes', title: 'Ajustes', summary: 'Datos de empresa, IVA por defecto, holguras, reservas y tablas normativas.', phase: 3, nav: 'primary' },
   { id: 'login', path: '/acceso', title: 'Acceso', summary: 'Inicio de sesión con correo y contraseña (alta por invitación).', phase: 2, nav: 'none' },
+  { id: 'reset-password', path: '/restablecer', title: 'Restablecer contraseña', summary: 'Crear una contraseña nueva desde el enlace recibido por correo.', phase: 2, nav: 'none' },
   { id: 'new-project', path: '/proyectos/nuevo', title: 'Nuevo proyecto', summary: 'Cliente, dirección y tipo de instalación con el mínimo de campos.', phase: 3, nav: 'secondary' },
   { id: 'rooms', path: '/habitaciones', title: 'Habitaciones', summary: 'Estancias del proyecto y estado de cada pared: sin foto, sin calibrar o lista.', phase: 3, nav: 'secondary' },
   { id: 'capture', path: '/captura', title: 'Captura fotográfica', summary: 'Cámara o importación, asignación a pared, rotación y recorte conservando el original.', phase: 4, nav: 'secondary' },
@@ -35,7 +36,7 @@ export const SCREENS = [
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
 /** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
-export const COMPLETED_PHASE = 1;
+export const COMPLETED_PHASE = 2;
 
 export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
   return screen.phase <= completedPhase;

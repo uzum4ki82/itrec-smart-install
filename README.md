@@ -4,7 +4,7 @@ PWA profesional de ITREC para replanteo, mediciones y presupuestos de instalacio
 
 > La IA propone. El motor geométrico calcula. El instalador valida.
 
-**Estado:** FASE 1 completada (base técnica, esquema de datos, seguridad). Las pantallas de negocio se implementan desde la FASE 2. Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
+**Estado:** FASES 1 y 2 completadas (base técnica, esquema y seguridad; identidad ITREC y acceso). Las pantallas de negocio empiezan en la FASE 3. Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
 
 ## Requisitos
 

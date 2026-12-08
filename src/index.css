@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
 /*
- * Tokens de identidad ITREC (provisionales).
- * Pendiente: sustituir por los valores exactos del manual de marca o de itrec.es.
+ * Tokens de identidad ITREC.
+ * itrec-navy e itrec-electric se han extraído del logotipo oficial (valores APROXIMADOS,
+ * pendientes de confirmar con el manual de marca). El resto son derivados para cumplir
+ * contraste WCAG AA; src/ui/tokens.test.ts lo comprueba.
  */
 @theme {
-  --color-itrec-navy: #0b2545;
-  --color-itrec-navy-700: #13315c;
-  --color-itrec-electric: #1f8fff;
-  --color-itrec-electric-600: #0b6fd6;
+  --color-itrec-navy: #183250;         /* azul corporativo del logotipo (aprox.) */
+  --color-itrec-navy-800: #10243b;     /* fondos más oscuros */
+  --color-itrec-navy-600: #24466e;     /* estados activos sobre navy */
+  --color-itrec-electric: #148ace;     /* azul eléctrico del logotipo (aprox.): acentos, iconos, foco */
+  --color-itrec-electric-700: #0e6ba3; /* azul eléctrico para texto y botones sobre blanco (AA) */
+  --color-itrec-electric-300: #7cc3ee; /* azul eléctrico legible sobre navy */
   --color-itrec-surface: #ffffff;
   --color-itrec-muted: #f3f6fa;
   --color-itrec-border: #d5dde8;
-  --color-itrec-ink: #0f172a;
-  --color-itrec-ink-soft: #475569;
+  --color-itrec-ink: #0f1b2b;
+  --color-itrec-ink-soft: #4a5a6e;
   --color-state-ok: #15803d;
   --color-state-warn: #b45309;
   --color-state-error: #b91c1c;
@@ -30,4 +34,16 @@ body,
 body {
   @apply bg-itrec-muted text-itrec-ink antialiased;
   font-feature-settings: "tnum" 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-itrec-electric);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

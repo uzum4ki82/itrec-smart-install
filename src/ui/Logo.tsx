@@ -1,13 +1,24 @@
 interface Props {
+  readonly variant?: 'light' | 'dark';
   readonly className?: string;
 }
 
-/** Marca provisional. Pendiente: sustituir por el logotipo oficial de ITREC. */
-export function Logo({ className = '' }: Props) {
+/**
+ * Logotipo oficial de ITREC. `light` = versión clara para fondos azul marino;
+ * `dark` = original para fondos blancos.
+ */
+export function Logo({ variant = 'light', className = '' }: Props) {
   return (
-    <div className={`flex items-baseline gap-2 ${className}`}>
-      <span className="text-lg font-bold tracking-widest text-white lg:text-white">ITREC</span>
-      <span className="text-sm font-medium text-itrec-electric">Smart Install</span>
-    </div>
+    <img
+      src={variant === 'light' ? '/brand/logo-itrec-white.png' : '/brand/logo-itrec.png'}
+      alt="ITREC · Soluciones técnicas integrales"
+      width={720}
+      height={191}
+      className={`h-auto ${className}`}
+    />
   );
+}
+
+export function ProductName({ className = '' }: { readonly className?: string }) {
+  return <span className={`text-sm font-semibold tracking-wide text-itrec-electric-300 ${className}`}>Smart Install</span>;
 }

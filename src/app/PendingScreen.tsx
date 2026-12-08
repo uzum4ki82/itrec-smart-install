@@ -20,15 +20,7 @@ export function PendingScreen({ screen }: Props) {
       </h1>
       <p className="mt-2 text-itrec-ink-soft">{screen.summary}</p>
 
-      {!available && (
-        <p
-          role="status"
-          className="mt-6 rounded-lg border border-itrec-border bg-itrec-surface p-4 text-sm text-itrec-ink-soft"
-        >
-          <span className="font-semibold text-itrec-ink">Disponible en la fase {screen.phase}.</span> Esta pantalla todavía no
-          guarda ni modifica datos.
-        </p>
-      )}
+      {!available && <PhaseNotice phase={screen.phase} />}
 
       {modules.length > 0 && (
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -46,5 +38,15 @@ export function PendingScreen({ screen }: Props) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Aviso uniforme para funciones que aún no están implementadas. */
+export function PhaseNotice({ phase }: { readonly phase: number }) {
+  return (
+    <p role="status" className="mt-6 rounded-lg border border-itrec-border bg-itrec-surface p-4 text-sm text-itrec-ink-soft">
+      <span className="font-semibold text-itrec-ink">Disponible en la fase {phase}.</span> Esta sección todavía no guarda ni
+      modifica datos.
+    </p>
   );
 }

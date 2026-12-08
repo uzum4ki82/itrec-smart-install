@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SCREENS, isScreenAvailable } from './screens';
 
 describe('registro de pantallas', () => {
-  it('contiene las 14 pantallas del MVP', () => {
-    expect(SCREENS).toHaveLength(14);
+  it('contiene las 14 pantallas del MVP más la de restablecer contraseña', () => {
+    expect(SCREENS).toHaveLength(15);
   });
 
   it('no repite identificadores ni rutas', () => {
