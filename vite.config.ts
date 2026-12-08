@@ -2,9 +2,13 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -31,6 +35,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'brand/*.png'],
       manifest: {
+        id: '/',
         name: 'ITREC Smart Install',
         short_name: 'Smart Install',
         description: 'Replanteo, mediciones y presupuestos de instalaciones eléctricas.',
@@ -41,6 +46,13 @@ export default defineConfig({
         orientation: 'any',
         background_color: '#ffffff',
         theme_color: '#183250',
+        categories: ['business', 'productivity', 'utilities'],
+        // Accesos directos al mantener pulsado el icono (Android) o con clic derecho (Windows).
+        shortcuts: [
+          { name: 'Nuevo proyecto', short_name: 'Nuevo', url: '/proyectos/nuevo', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Proyectos', url: '/proyectos', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Presupuestos', url: '/presupuestos', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

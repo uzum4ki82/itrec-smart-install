@@ -7,6 +7,7 @@ import { updateProfile } from '@/data/repositories/profile';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { AutoSaveField, parsers } from '@/features/shared/AutoSaveField';
 import { parseVatRate } from './vat';
+import { AppCard } from './AppCard';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card, LoadingRows, Page } from '@/ui/Page';
@@ -68,10 +69,12 @@ export function SettingsScreen() {
                 onSave={(default_vat_rate) => save({ default_vat_rate })}
               />
             </div>
-            <p className="mt-3 text-sm text-itrec-ink-soft">Estos datos aparecerán en los documentos y presupuestos (fases 9 y 10).</p>
+            <p className="mt-3 text-sm text-itrec-ink-soft">Estos datos aparecerán en los documentos y presupuestos.</p>
           </>
         )}
       </Card>
+
+      <AppCard />
     </Page>
   );
 }

@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.11.0] - 2026-12-08 · FASE 11: PWA y Android
+
+### Añadido
+- Ajustes → Aplicación: versión, estado de instalación, espacio usado, «Instalar en este dispositivo» y «Proteger los datos sin conexión».
+- Accesos directos en el icono (Nuevo proyecto, Proyectos, Presupuestos) e `id` en el manifest.
+- Almacenamiento persistente al abrir la app instalada.
+- Cabeceras de seguridad y caché para el alojamiento (`public/_headers`) y guía `docs/instalar.md`.
+
 ## [0.10.0] - 2026-12-08 · FASE 10: documentos PDF
 
 ### Añadido

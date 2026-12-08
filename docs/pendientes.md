@@ -5,7 +5,7 @@
 | Prueba real de acceso | Ejecutar `E2E_REAL_SUPABASE=1 npm run test:e2e` desde un equipo con acceso a Supabase | Claude / Oscar | 2 |
 | Prueba real de la FASE 3 | Crear un proyecto con la cuenta real (con y sin red) y comprobar que aparece en Supabase | Oscar | 3 |
 | Descarga incremental | Pasar de descarga completa a incremental con borrados registrados cuando crezca el volumen (fotos) | Claude | 4 |
-| URL de producción | Añadir la URL definitiva de la app en Supabase → Authentication → URL Configuration cuando se despliegue | Oscar | 11 |
+| Alojamiento | Elegir dónde publicar (recomendado Cloudflare Pages gratis); después añadir la URL en Supabase → Authentication → URL Configuration | Oscar | 11 |
 | Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | Claude | 5 |
 | Clave de IA | Recomendado Claude Haiku 5.5 (ver docs/ia-proveedor.md): aprobar 5 $ de crédito, obtener clave; después desplegar `analyze-photo` y guardar los secretos | Oscar / Claude | 6 |
 | Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
@@ -28,3 +28,5 @@
 | Separación de 3 cm (ITC-BT-20) | Cuando se dibujen otras instalaciones, comprobar la separación | Claude | — |
 | Prueba real de documentos | Descargar informe, planos y presupuesto en el móvil y en Windows, e imprimir uno | Oscar | 10 |
 | Guardar documentos | Subir los PDF emitidos a Storage (tabla `documents`) para conservarlos con su versión | Claude | 12 |
+| Prueba real en Android | Instalar la PWA en el móvil, trabajar sin cobertura y comprobar la sincronización al volver | Oscar | 11 |
+| Fotos compartidas | Recibir fotos desde la galería con «Compartir» (Web Share Target) | Claude | — |
