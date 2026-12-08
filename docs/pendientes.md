@@ -26,3 +26,5 @@
 | Prueba real del presupuesto | Cargar el catálogo real de ITREC (CSV) y emitir un presupuesto de prueba | Oscar | 9 |
 | Tablas ITC-BT-21 y ITC-BT-25 | Diámetro mínimo de tubo por conductores, circuitos mínimos de vivienda y secciones; verificar contra el BOE e incorporarlas | Claude | 12 |
 | Separación de 3 cm (ITC-BT-20) | Cuando se dibujen otras instalaciones, comprobar la separación | Claude | — |
+| Prueba real de documentos | Descargar informe, planos y presupuesto en el móvil y en Windows, e imprimir uno | Oscar | 10 |
+| Guardar documentos | Subir los PDF emitidos a Storage (tabla `documents`) para conservarlos con su versión | Claude | 12 |

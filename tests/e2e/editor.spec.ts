@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { login, mockAuth, rowsOf, type RestStore } from './helpers';
 
@@ -296,4 +297,33 @@ test('la IA propone, el instalador valida (y sin IA activada se avisa)', async (
   expect(Math.abs(Number(socket?.['u_mm']) - 2000)).toBeLessThan(30);
   expect(Math.abs(Number(socket?.['v_mm']) - 300)).toBeLessThan(30);
   expect(rows.find((r) => r['type'] === 'switch')).toMatchObject({ origin: 'ai_estimated', status: 'accepted' });
+});
+
+test('descarga los planos con la foto anotada y el informe del proyecto en PDF', async ({ page }) => {
+  await page.getByRole('button', { name: 'Añadir elemento' }).click();
+  await tapCanvas(page, ELEV, elev(1000, 300));
+  await expect(page.getByLabel('Propiedades del elemento').getByRole('heading', { name: 'Enchufe' })).toBeVisible();
+  await openCalibratedPhoto(page);
+  await page.getByRole('link', { name: 'Dormitorio' }).click();
+  await page.getByRole('link', { name: 'Obra con diseño' }).click();
+
+  const docs = page.getByRole('list', { name: 'Documentos del proyecto' });
+  const [plans] = await Promise.all([page.waitForEvent('download'), docs.getByRole('button', { name: 'Descargar Planos y fotos anotadas' }).click()]);
+  expect(plans.suggestedFilename()).toMatch(/^Planos - [\w-]+ - Obra con diseno\.pdf$/);
+  const planBytes = readFileSync((await plans.path()) as string).toString('latin1');
+  if (process.env['SHOT']) await plans.saveAs(`${process.env['SHOT']}/planos-${test.info().project.name}.pdf`);
+  expect(planBytes.startsWith('%PDF-1.')).toBe(true);
+  expect(planBytes).toContain('(Planta) Tj');
+  expect(planBytes).toContain('/DCTDecode'); // logotipo y foto incrustados
+  expect(planBytes).toMatch(/\(Fotograf\\355a anotada \\267 pared A/);
+  await expect(page.getByText(/^Descargado: Planos - .* - Obra con diseno\.pdf$/)).toBeVisible();
+
+  const [report] = await Promise.all([page.waitForEvent('download'), docs.getByRole('button', { name: 'Descargar Informe del proyecto' }).click()]);
+  const reportBytes = readFileSync((await report.path()) as string).toString('latin1');
+  expect(reportBytes).toContain('(Habitaciones) Tj');
+  expect(reportBytes).toContain('(Dormitorio) Tj');
+
+  await page.goto('/documentos');
+  await expect(page.getByLabel('Proyecto', { exact: true })).toHaveValue(/.+/);
+  await expect(page.getByRole('button', { name: 'Descargar Mediciones' })).toBeVisible();
 });

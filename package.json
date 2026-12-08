@@ -1,6 +1,6 @@
 {
   "name": "itrec-smart-install",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "ITREC Smart Install — PWA de replanteo y presupuestación de instalaciones eléctricas",
   "scripts": {
     "dev": "vite",

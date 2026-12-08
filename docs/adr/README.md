@@ -16,3 +16,4 @@ Cada decisión importante se documenta con su contexto, la decisión y sus conse
 | [0010](0010-sincronizacion-fase-3.md) | Detalle de la sincronización offline | Aceptada |
 | [0011](0011-calibracion-fotografica.md) | Calibración fotográfica por homografía con distancia de control | Aceptada |
 | [0012](0012-modelo-de-recorridos.md) | Recorridos sobre superficies y vistas como proyecciones | Aceptada |
+| [0013](0013-pdf-propio.md) | Generador PDF propio, sin dependencias | Aceptada |

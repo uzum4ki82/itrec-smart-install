@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.10.0] - 2026-12-08 · FASE 10: documentos PDF
+
+### Añadido
+- Generador PDF propio, sin dependencias (ADR 0013), con logotipo, datos de empresa, aviso REBT y número de página.
+- Presupuesto en PDF (los borradores se marcan como tales), mediciones, listado de materiales, planos con fotos anotadas e informe del proyecto.
+- Tarjeta «Documentos PDF» en la ficha del proyecto, «Descargar PDF» en cada presupuesto y pantalla `/documentos`.
+
 ## [0.9.1] - 2026-12-08 · Revisión normativa de parámetros
 
 ### Añadido

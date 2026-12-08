@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { login, mockAuth, rowsOf, type RestStore } from './helpers';
 
@@ -77,6 +78,14 @@ test('presupuesto: partidas con precio del catálogo, totales al céntimo, emisi
   await page.getByRole('button', { name: 'Emitir presupuesto' }).click();
   await expect(page.getByText('Presupuesto emitido. Se ha guardado una versión fija del diseño.')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('button', { name: 'Añadir partida' })).toHaveCount(0);
+
+  // PDF del presupuesto emitido: se genera en el dispositivo con los mismos totales.
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar PDF' }).click()]);
+  expect(pdf.suggestedFilename()).toMatch(/^Presupuesto P\d{4}-001 - Reforma cocina\.pdf$/);
+  const bytes = readFileSync((await pdf.path()) as string).toString('latin1');
+  expect(bytes.startsWith('%PDF-1.')).toBe(true);
+  expect(bytes).toContain('(TOTAL) Tj');
+  expect(bytes).toContain('(152,94 \\200) Tj');
   await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
   const [estimate] = rowsOf(store, 'estimates');
   expect(estimate).toMatchObject({ status: 'issued', taxable_base_cents: 12640, vat_cents: 2654, total_cents: 15294, revision: 1 });

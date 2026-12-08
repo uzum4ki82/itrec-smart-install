@@ -66,6 +66,8 @@ function elementFor(screen: ScreenDef): ReactNode {
       return lazyScreen(loaders.estimates, 'EstimatesScreen');
     case 'estimate':
       return lazyScreen(loaders.estimate, 'EstimateScreen');
+    case 'documents':
+      return lazyScreen(loaders.documents, 'DocumentsScreen');
     case 'photo-editor':
       return lazyScreen(loaders.editorPicker, 'PhotoEditorScreen');
     default:

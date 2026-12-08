@@ -15,10 +15,10 @@ test('muestra la navegación principal con identidad ITREC', async ({ page }) =>
   }
 });
 
-test('las pantallas no implementadas indican su fase', async ({ page }) => {
+test('documentos sin proyectos explica qué hacer', async ({ page }) => {
   await page.goto('/documentos');
   await expect(page.getByRole('heading', { level: 1, name: 'Documentos' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Disponible en la fase 10' })).toBeVisible();
+  await expect(page.getByText('Todavía no hay proyectos')).toBeVisible();
 });
 
 test('la navegación lleva a la pantalla correcta', async ({ page }) => {

@@ -28,6 +28,7 @@ import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { Card, EmptyState, LoadingRows, Page } from '@/ui/Page';
 import { StatusBadge } from './labels';
+import { download, generateEstimatePdf } from '@/features/documents/generate';
 
 export function EstimateScreen() {
   const { projectId = '', estimateId = '' } = useParams();
@@ -105,6 +106,21 @@ function Estimate({ projectId, projectTitle, estimate: e, items, materials, room
         </span>
       }
       back={{ to: `/proyectos/${projectId}`, label: projectTitle }}
+      actions={
+        <Button
+          variant="secondary"
+          loading={busy}
+          onClick={() =>
+            void act(async () => {
+              const pdf = await generateEstimatePdf(ctx, e.id);
+              await download(pdf);
+              return `Descargado: ${pdf.filename}`;
+            })
+          }
+        >
+          Descargar PDF
+        </Button>
+      }
     >
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       {!draft && (

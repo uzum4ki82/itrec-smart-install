@@ -43,7 +43,7 @@ export const SCREENS = [
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
 /** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
-export const COMPLETED_PHASE = 9;
+export const COMPLETED_PHASE = 10;
 
 export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
   return screen.phase <= completedPhase;

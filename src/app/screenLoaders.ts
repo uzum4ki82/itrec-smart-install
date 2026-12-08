@@ -17,6 +17,7 @@ export const loaders = {
   catalog: () => import('@/features/catalog/CatalogScreen'),
   estimates: () => import('@/features/estimates/EstimatesScreen'),
   estimate: () => import('@/features/estimates/EstimateScreen'),
+  documents: () => import('@/features/documents/DocumentsScreen'),
 };
 
 /**

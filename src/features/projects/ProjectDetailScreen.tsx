@@ -14,6 +14,7 @@ import { RoomsSection } from '@/features/rooms/RoomsSection';
 import { VersionsSection } from './VersionsSection';
 import { CircuitsSection } from '@/features/editor/CircuitsSection';
 import { EstimatesSection } from '@/features/estimates/EstimatesSection';
+import { DocumentsSection } from '@/features/documents/DocumentsSection';
 
 export function ProjectDetailScreen() {
   const { projectId = '' } = useParams();
@@ -102,6 +103,7 @@ function ProjectDetail({ project }: { readonly project: ProjectRow }) {
         </Link>
       </Card>
       <EstimatesSection projectId={project.id} />
+      <DocumentsSection projectId={project.id} />
       <VersionsSection projectId={project.id} />
     </Page>
   );
