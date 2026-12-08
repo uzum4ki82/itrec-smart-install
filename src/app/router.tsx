@@ -46,6 +46,14 @@ function elementFor(screen: ScreenDef): ReactNode {
       return lazyScreen(loaders.clientDetail, 'ClientDetailScreen');
     case 'settings':
       return lazyScreen(loaders.settings, 'SettingsScreen');
+    case 'wall-photos':
+      return lazyScreen(loaders.wallPhotos, 'WallPhotosScreen');
+    case 'photo':
+      return lazyScreen(loaders.photo, 'PhotoScreen');
+    case 'capture':
+      return lazyScreen(loaders.capture, 'CaptureScreen');
+    case 'measurements':
+      return lazyScreen(loaders.measurements, 'MeasurementsScreen');
     default:
       return <PendingScreen screen={screen} />;
   }

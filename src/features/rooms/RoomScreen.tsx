@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { formatLength, parseLength } from '@/domain/units/length';
 import { MAX_WALLS_PER_ROOM } from '@/domain/projects/walls';
 import { useData } from '@/data/DataProvider';
@@ -106,14 +106,20 @@ function Room({ room, walls, back }: { readonly room: RoomRow; readonly walls: r
 
 function WallCard({ wall }: { readonly wall: WallRow }) {
   const ctx = useData();
+  const photoCount = useLiveQuery(() => ctx.db.photos.where('wall_id').equals(wall.id).count(), [ctx.db, wall.id]);
   const save = (patch: Partial<WallRow>) => updateWall(ctx, wall.id, patch);
   const measured = wall.length_mm !== null && wall.height_mm !== null;
 
   return (
     <li className="rounded-lg border border-itrec-border p-4" aria-label={`Pared ${wall.label}`}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">Pared {wall.label}</h3>
-        <span className={`text-sm font-medium ${measured ? 'text-state-ok' : 'text-itrec-ink-soft'}`}>{measured ? 'Medida' : 'Sin medir'}</span>
+        <span className="flex items-center gap-3">
+          <span className={`text-sm font-medium ${measured ? 'text-state-ok' : 'text-itrec-ink-soft'}`}>{measured ? 'Medida' : 'Sin medir'}</span>
+          <Link to={`paredes/${wall.id}`} className="inline-flex min-h-12 items-center rounded-lg border border-itrec-border px-4 text-sm font-semibold text-itrec-electric-700 hover:border-itrec-electric">
+            Fotos{photoCount ? ` (${photoCount})` : ''}
+          </Link>
+        </span>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <AutoSaveField label="Longitud (cm)" inputMode="decimal" hint={LENGTH_HINT} text={formatLength(wall.length_mm)} parse={lengthParser} onSave={(length_mm) => save({ length_mm })} />
@@ -133,7 +139,7 @@ function WallCard({ wall }: { readonly wall: WallRow }) {
         </div>
       )}
       <div className="mt-3">
-        <ConfirmAction label="Eliminar pared" question={`¿Eliminar la pared ${wall.label} y sus medidas?`} confirmLabel={`Eliminar pared ${wall.label}`} onConfirm={() => deleteWall(ctx, wall.id)} />
+        <ConfirmAction label="Eliminar pared" question={`¿Eliminar la pared ${wall.label}, sus medidas y sus fotos?`} confirmLabel={`Eliminar pared ${wall.label}`} onConfirm={() => deleteWall(ctx, wall.id)} />
       </div>
     </li>
   );

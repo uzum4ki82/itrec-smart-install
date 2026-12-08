@@ -11,3 +11,6 @@
 | Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
 | Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
 | TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |
+| Prueba real de fotos | Fotografiar una pared real, calibrarla y comprobar una medida con cinta | Oscar | 4 |
+| Girar y recortar fotos | Hoy solo se aplica la orientación EXIF | Claude | 12 |
+| Archivos huérfanos | Tarea que borre en Storage archivos sin fila (si un borrado falla) | Claude | 12 |

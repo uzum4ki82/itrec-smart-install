@@ -61,6 +61,11 @@ export async function updateLocal<T extends SyncTable>(db: LocalDb, table: T, id
   });
 }
 
+export interface RemoteFile {
+  readonly bucket: string;
+  readonly path: string;
+}
+
 export interface Descendants {
   readonly table: SyncTable;
   readonly ids: readonly string[];
@@ -71,11 +76,25 @@ export interface Descendants {
  * los borra la cascada de la clave foránea. Si la fila nunca llegó al servidor,
  * simplemente se descartan sus cambios pendientes.
  */
-export async function deleteLocal(db: LocalDb, table: SyncTable, id: string, descendants: readonly Descendants[] = []): Promise<void> {
-  const tables = [db.rows(table), db.outbox, ...descendants.map((d) => db.rows(d.table))];
+export async function deleteLocal(
+  db: LocalDb,
+  table: SyncTable,
+  id: string,
+  descendants: readonly Descendants[] = [],
+  /** Archivos en Storage que hay que borrar cuando el servidor confirme el borrado de la fila. */
+  files: readonly RemoteFile[] = [],
+): Promise<void> {
+  const tables = [db.rows(table), db.outbox, db.files, ...descendants.map((d) => db.rows(d.table))];
   await db.transaction('rw', tables, async () => {
     const current = (await db.rows(table).get(id)) as Row | undefined;
     if (!current) return;
+
+    const allIds = [id, ...descendants.flatMap((d) => d.ids)];
+    const localFiles = await db.files.where('rowId').anyOf(allIds).toArray();
+    await db.files.bulkDelete(localFiles.map((f) => f.path));
+    // Solo se borran en el servidor los archivos que llegaron a subirse.
+    const pendingUpload = new Set(localFiles.filter((f) => !f.uploaded).map((f) => f.path));
+    const remoteFiles = files.filter((f) => !pendingUpload.has(f.path));
 
     for (const group of descendants) {
       await db.rows(group.table).bulkDelete([...group.ids]);
@@ -90,6 +109,6 @@ export async function deleteLocal(db: LocalDb, table: SyncTable, id: string, des
     const neverSynced = all.some((e) => e.op === 'insert' && e.state !== 'inflight');
     const open = all.filter((e) => e.state !== 'inflight');
     await db.outbox.bulkDelete(open.map((e) => e.seq as number));
-    if (!neverSynced) await db.outbox.add(newEntry(table, id, 'delete', {}, current['version'] as number));
+    if (!neverSynced) await db.outbox.add(newEntry(table, id, 'delete', remoteFiles.length ? { files: remoteFiles } : {}, current['version'] as number));
   });
 }

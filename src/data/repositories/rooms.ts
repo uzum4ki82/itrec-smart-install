@@ -2,6 +2,7 @@ import { MAX_WALLS_PER_ROOM, nextWallLabel, wallLabel } from '@/domain/projects/
 import type { RoomRow, RoomType, WallRow } from '@/data/model';
 import { deleteLocal, insertLocal, updateLocal } from '@/data/sync/mutations';
 import { baseFields, newId, optionalText, type RepoContext } from './common';
+import { photoFiles } from './photos';
 
 export interface RoomInput {
   readonly projectId: string;
@@ -54,9 +55,23 @@ export function updateRoom({ db }: RepoContext, id: string, patch: Partial<RoomR
   return updateLocal(db, 'rooms', id, patch);
 }
 
+/** Fotos y medidas que cuelgan de unas paredes (para borrarlas en el dispositivo y sus archivos en el servidor). */
+async function wallChildren(db: RepoContext['db'], wallIds: readonly string[]) {
+  const photos = await db.photos.where('wall_id').anyOf([...wallIds]).toArray();
+  const measurementIds = (await db.measurements.where('wall_id').anyOf([...wallIds]).primaryKeys()) as string[];
+  return {
+    descendants: [
+      { table: 'photos' as const, ids: photos.map((p) => p.id) },
+      { table: 'measurements' as const, ids: measurementIds },
+    ],
+    files: photos.flatMap(photoFiles),
+  };
+}
+
 export async function deleteRoom({ db }: RepoContext, id: string): Promise<void> {
   const wallIds = (await db.walls.where('room_id').equals(id).primaryKeys()) as string[];
-  await deleteLocal(db, 'rooms', id, [{ table: 'walls', ids: wallIds }]);
+  const children = await wallChildren(db, wallIds);
+  await deleteLocal(db, 'rooms', id, [{ table: 'walls', ids: wallIds }, ...children.descendants], children.files);
 }
 
 export async function addWall({ db, userId }: RepoContext, roomId: string): Promise<WallRow> {
@@ -75,6 +90,7 @@ export function updateWall({ db }: RepoContext, id: string, patch: Partial<WallR
   return updateLocal(db, 'walls', id, clean);
 }
 
-export function deleteWall({ db }: RepoContext, id: string): Promise<void> {
-  return deleteLocal(db, 'walls', id);
+export async function deleteWall({ db }: RepoContext, id: string): Promise<void> {
+  const children = await wallChildren(db, [id]);
+  await deleteLocal(db, 'walls', id, children.descendants, children.files);
 }

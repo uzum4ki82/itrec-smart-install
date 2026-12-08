@@ -31,6 +31,18 @@ export interface ConflictRecord {
   detectedAt: string;
 }
 
+/** Archivo guardado en el dispositivo (foto original o derivada) y su estado de subida. */
+export interface FileRecord {
+  /** Ruta en Storage: {owner_id}/{project_id}/... */
+  path: string;
+  bucket: 'photos-original' | 'photos-derived' | 'documents';
+  /** Fila a la que pertenece (se sube antes de enviar esa fila). */
+  rowId: string;
+  blob: Blob;
+  contentType: string;
+  uploaded: boolean;
+}
+
 export interface MetaRecord {
   key: string;
   value: unknown;
@@ -47,6 +59,9 @@ export class LocalDb extends Dexie {
   project_versions!: Table<RowByTable['project_versions'], string>;
   rooms!: Table<RowByTable['rooms'], string>;
   walls!: Table<RowByTable['walls'], string>;
+  photos!: Table<RowByTable['photos'], string>;
+  measurements!: Table<RowByTable['measurements'], string>;
+  files!: Table<FileRecord, string>;
   outbox!: Table<OutboxEntry, number>;
   conflicts!: Table<ConflictRecord, number>;
   meta!: Table<MetaRecord, string>;
@@ -63,6 +78,12 @@ export class LocalDb extends Dexie {
       outbox: '++seq, [table+rowId], table, state',
       conflicts: '++id, rowId',
       meta: 'key',
+    });
+    // FASE 4: fotografías, medidas y archivos pendientes de subir.
+    this.version(2).stores({
+      photos: 'id, wall_id',
+      measurements: 'id, wall_id, photo_id',
+      files: 'path, rowId, uploaded',
     });
   }
 

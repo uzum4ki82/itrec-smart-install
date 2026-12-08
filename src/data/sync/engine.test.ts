@@ -173,3 +173,59 @@ describe('sincronización', () => {
     expect(v3).toMatchObject({ ok: false });
   });
 });
+
+describe('fotografías', () => {
+  async function seedPhoto() {
+    const { insertLocal } = await import('./mutations');
+    const project = await createProject(ctx, { title: 'Obra', clientId: null, installationType: 'vivienda' });
+    const room = await createRoom(ctx, { projectId: project.id, name: 'Salón', roomType: 'salon', ceilingHeightMm: 2500, wallCount: 1 });
+    const wall = (await db.walls.toArray())[0]!;
+    const id = 'foto-1';
+    const base = `user-1/${project.id}/${id}`;
+    await db.files.bulkAdd([
+      { path: `${base}/original.jpg`, bucket: 'photos-original', rowId: id, blob: new Blob(['o']), contentType: 'image/jpeg', uploaded: false },
+      { path: `${base}/trabajo.jpg`, bucket: 'photos-derived', rowId: id, blob: new Blob(['d']), contentType: 'image/jpeg', uploaded: false },
+    ]);
+    const photo = {
+      id, owner_id: 'user-1', created_at: 't', updated_at: 't', version: 0, wall_id: wall.id,
+      storage_path_original: `${base}/original.jpg`, storage_path_derived: `${base}/trabajo.jpg`, mime_type: 'image/jpeg',
+      width_px: 4000, height_px: 3000, rotation_deg: 0, crop: null, homography: null, calibration_points: null,
+      calibration_error_mm: null, calibration_quality: 'uncalibrated' as const, captured_at: null, notes: null,
+    };
+    await insertLocal(db, 'photos', photo);
+    return { project, room, wall, photo };
+  }
+
+  it('sube los archivos antes de crear la fila y libera el original del dispositivo', async () => {
+    remote.offline = true;
+    const { photo } = await seedPhoto();
+    await engine.sync();
+    expect(remote.files.size).toBe(0);
+    remote.offline = false;
+    await engine.sync();
+    expect([...remote.files.keys()].sort()).toEqual([`photos-derived/${photo.storage_path_derived}`, `photos-original/${photo.storage_path_original}`]);
+    expect(remote.table('photos').has(photo.id)).toBe(true);
+    const local = await db.files.toArray();
+    expect(local.map((f) => [f.bucket, f.uploaded])).toEqual([['photos-derived', true]]);
+  });
+
+  it('al borrar una pared se borran en el servidor sus fotos, medidas y archivos', async () => {
+    const { wall } = await seedPhoto();
+    await engine.sync();
+    const { deleteWall } = await import('@/data/repositories/rooms');
+    await deleteWall(ctx, wall.id);
+    await engine.sync();
+    expect(remote.table('photos').size).toBe(0);
+    expect(remote.files.size).toBe(0);
+    expect(await db.files.count()).toBe(0);
+  });
+
+  it('una foto que nunca se subió se descarta sin tocar el servidor', async () => {
+    remote.offline = true;
+    const { photo } = await seedPhoto();
+    const { deletePhoto } = await import('@/data/repositories/photos');
+    await deletePhoto(ctx, photo);
+    expect(await db.files.count()).toBe(0);
+    expect((await db.outbox.toArray()).map((e) => e.table)).toEqual(['projects', 'rooms', 'walls']);
+  });
+});

@@ -26,4 +26,8 @@ export interface RemoteGateway {
   remove(table: SyncTable, id: string, baseVersion: number): Promise<WriteResult>;
   fetchAll(table: SyncTable): Promise<ReadResult<Row[]>>;
   fetchOne(table: SyncTable, id: string): Promise<ReadResult<Row | null>>;
+  /** Sube un archivo privado. Si ya existe en esa ruta se considera subido (reintento). */
+  upload(bucket: string, path: string, blob: Blob, contentType: string): Promise<WriteResult>;
+  download(bucket: string, path: string): Promise<ReadResult<Blob>>;
+  removeFiles(bucket: string, paths: readonly string[]): Promise<WriteResult>;
 }

@@ -122,6 +122,32 @@ export async function mockRest(page: Page): Promise<RestStore> {
         return route.fulfill({ status: 405, json: { message: 'no soportado' } });
     }
   });
+  // Storage privado: rutas {bucket}/{owner}/... como en Supabase.
+  const files = table('storage.objects');
+  await page.route('**/storage/v1/object/**', async (route) => {
+    const request = route.request();
+    const rest = decodeURIComponent(new URL(request.url()).pathname.split('/storage/v1/object/')[1] ?? '');
+    const [bucket, ...pathParts] = rest.split('/');
+    const path = pathParts.join('/');
+    if (request.method() === 'POST' || request.method() === 'PUT') {
+      if (!path.startsWith(`${USER_ID}/`)) return route.fulfill({ status: 403, json: { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' } });
+      const key = `${bucket}/${path}`;
+      if (files.has(key) && request.method() === 'POST') return route.fulfill({ status: 409, json: { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' } });
+      files.set(key, { key, size: request.postDataBuffer()?.length ?? 0, body: request.postDataBuffer() });
+      return route.fulfill({ json: { Key: key, Id: key } });
+    }
+    if (request.method() === 'GET') {
+      const file = files.get(`${bucket}/${path}`);
+      if (!file) return route.fulfill({ status: 400, json: { statusCode: '404', error: 'not_found', message: 'Object not found' } });
+      return route.fulfill({ status: 200, body: file['body'] as Buffer, contentType: 'image/jpeg' });
+    }
+    if (request.method() === 'DELETE') {
+      const { prefixes } = request.postDataJSON() as { prefixes: string[] };
+      for (const prefix of prefixes) files.delete(`${bucket}/${prefix}`);
+      return route.fulfill({ json: prefixes.map((name) => ({ name })) });
+    }
+    return route.fulfill({ status: 405, json: {} });
+  });
   return store;
 }
 

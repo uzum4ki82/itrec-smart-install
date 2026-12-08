@@ -95,10 +95,32 @@ export class SyncEngine {
       const seq = entry.seq as number;
       await this.db.outbox.update(seq, { state: 'inflight' });
       const fresh = (await this.db.outbox.get(seq)) as OutboxEntry;
-      const result = await this.send(fresh);
+      const uploaded = fresh.op === 'insert' ? await this.uploadFiles(fresh) : ({ kind: 'ok', row: null } as const);
+      const result = uploaded.kind === 'ok' ? await this.send(fresh) : uploaded;
       const outcome = await this.handle(fresh, result);
       if (outcome === 'retry') return 'retry';
     }
+  }
+
+  /** Sube los archivos de una fila nueva (fotos) antes de crear la fila que los referencia. */
+  private async uploadFiles(entry: OutboxEntry): Promise<WriteResult> {
+    const files = await this.db.files.where('rowId').equals(entry.rowId).filter((f) => !f.uploaded).toArray();
+    for (const file of files) {
+      const result = await this.remote.upload(file.bucket, file.path, file.blob, file.contentType);
+      if (result.kind !== 'ok') return result;
+      // El original ya está a salvo en el servidor: se libera espacio. La derivada se queda para ver la foto sin red.
+      if (file.bucket === 'photos-original') await this.db.files.delete(file.path);
+      else await this.db.files.update(file.path, { uploaded: true });
+    }
+    return { kind: 'ok', row: null };
+  }
+
+  /** Tras borrar una fila en el servidor, borra sus archivos (lo que falle queda huérfano pero privado). */
+  private async removeFiles(entry: OutboxEntry): Promise<void> {
+    const files = (entry.data['files'] as { bucket: string; path: string }[] | undefined) ?? [];
+    const byBucket = new Map<string, string[]>();
+    for (const f of files) byBucket.set(f.bucket, [...(byBucket.get(f.bucket) ?? []), f.path]);
+    for (const [bucket, paths] of byBucket) await this.remote.removeFiles(bucket, paths);
   }
 
   private send(entry: OutboxEntry): Promise<WriteResult> {
@@ -117,6 +139,7 @@ export class SyncEngine {
     switch (result.kind) {
       case 'ok':
         await this.applyServerRow(entry, result.row);
+        if (entry.op === 'delete') await this.removeFiles(entry);
         return 'next';
       case 'retry':
         await this.db.outbox.update(seq, { state: 'pending', attempts: entry.attempts + 1, error: result.message });

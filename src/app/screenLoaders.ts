@@ -7,6 +7,10 @@ export const loaders = {
   clients: () => import('@/features/clients/ClientsScreen'),
   clientDetail: () => import('@/features/clients/ClientDetailScreen'),
   settings: () => import('@/features/settings/SettingsScreen'),
+  wallPhotos: () => import('@/features/photos/WallPhotosScreen'),
+  photo: () => import('@/features/photos/PhotoScreen'),
+  capture: () => import('@/features/photos/CaptureScreen'),
+  measurements: () => import('@/features/photos/MeasurementsScreen'),
 };
 
 /**

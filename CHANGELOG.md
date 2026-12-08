@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.4.0] - 2026-12-08 · FASE 4: fotografías y calibración
+
+### Añadido
+- Fotos por pared: hacer con la cámara o importar varias; el original se conserva intacto y se usa una copia de trabajo de 2048 px.
+- Calibración por homografía (DLT normalizado) con la pared entera o una referencia, y distancia de control con cinta: error y calidad (buena ≤ 2 cm, revisar ≤ 5 cm, no válida). Cuadrícula de 50 cm para verificar (ADR 0011).
+- Medidas sobre la foto calibrada, guardadas como cálculo geométrico.
+- Visor con zoom (rueda, pellizco y botones), desplazamiento y puntos arrastrables.
+- Pantallas «Captura fotográfica» (elegir pared) y «Mediciones» (estado de cada pared).
+- Fotos sin conexión: se guardan en el dispositivo y se suben antes que su fila; al borrar se eliminan sus archivos del servidor.
+
+### Cambiado
+- Medidas mostradas con precisión de 0,1 mm en cualquier unidad.
+
 ## [0.3.0] - 2026-12-08 · FASE 3: clientes, proyectos, habitaciones y paredes
 
 ### Añadido

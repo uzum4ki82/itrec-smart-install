@@ -74,5 +74,28 @@ export function createSupabaseGateway(supabase: SupabaseClient<Database>): Remot
         }
         return { kind: 'ok', value: (data as Row[])[0] ?? null };
       }, (message) => ({ kind: 'retry', message })),
+
+    upload: (bucket, path, blob, contentType) =>
+      guard<WriteResult>(async () => {
+        const { error } = await supabase.storage.from(bucket).upload(path, blob, { contentType, upsert: false });
+        if (!error) return { kind: 'ok', row: null };
+        const status = Number((error as { statusCode?: string | number }).statusCode ?? 0);
+        if (status === 409 || /already exists|duplicate/i.test(error.message)) return { kind: 'ok', row: null };
+        if (status === 0 || status >= 500 || status === 401 || status === 429) return { kind: 'retry', message: error.message };
+        return { kind: 'error', code: String(status || 'storage'), message: error.message };
+      }, (message) => ({ kind: 'retry', message })),
+
+    download: (bucket, path) =>
+      guard<ReadResult<Blob>>(async () => {
+        const { data, error } = await supabase.storage.from(bucket).download(path);
+        if (error || !data) return { kind: 'retry', message: error?.message ?? 'Sin datos' };
+        return { kind: 'ok', value: data };
+      }, (message) => ({ kind: 'retry', message })),
+
+    removeFiles: (bucket, paths) =>
+      guard<WriteResult>(async () => {
+        const { error } = await supabase.storage.from(bucket).remove([...paths]);
+        return error ? { kind: 'retry', message: error.message } : { kind: 'ok', row: null };
+      }, (message) => ({ kind: 'retry', message })),
   };
 }

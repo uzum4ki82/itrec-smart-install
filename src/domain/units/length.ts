@@ -39,6 +39,7 @@ export function parseLength(input: string, defaultUnit: LengthUnit = 'cm'): Pars
 /** Muestra milímetros en la unidad pedida, con coma decimal y sin ceros sobrantes. */
 export function formatLength(mm: number | null | undefined, unit: LengthUnit = 'cm'): string {
   if (mm === null || mm === undefined) return '';
-  const value = Math.round((mm / FACTOR[unit]) * 1000) / 1000;
-  return value.toLocaleString('es-ES', { maximumFractionDigits: 3, useGrouping: false });
+  // Precisión de 0,1 mm en cualquier unidad.
+  const digits = unit === 'mm' ? 1 : unit === 'cm' ? 2 : 4;
+  return (mm / FACTOR[unit]).toLocaleString('es-ES', { maximumFractionDigits: digits, useGrouping: false });
 }

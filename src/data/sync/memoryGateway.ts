@@ -10,6 +10,7 @@ type Row = Record<string, unknown>;
 export class MemoryGateway implements RemoteGateway {
   readonly tables = new Map<SyncTable, Map<string, Row>>();
   offline = false;
+  readonly files = new Map<string, Blob>();
   calls = 0;
 
   constructor(private readonly ownerId = 'user-1') {}
@@ -30,6 +31,8 @@ export class MemoryGateway implements RemoteGateway {
   private parentOk(name: SyncTable, row: Row): boolean {
     const refs: Partial<Record<SyncTable, [string, SyncTable]>> = {
       rooms: ['project_id', 'projects'],
+      photos: ['wall_id', 'walls'],
+      measurements: ['wall_id', 'walls'],
       walls: ['room_id', 'rooms'],
       project_versions: ['project_id', 'projects'],
       projects: ['client_id', 'clients'],
@@ -70,7 +73,43 @@ export class MemoryGateway implements RemoteGateway {
     const row = this.table(name).get(id);
     if (!row || row['version'] !== baseVersion) return { kind: 'conflict' };
     this.table(name).delete(id);
-    if (name === 'rooms') for (const [wid, w] of this.table('walls')) if (w['room_id'] === id) this.table('walls').delete(wid);
+    this.cascade(name, id);
+    return { kind: 'ok', row: null };
+  }
+
+  private cascade(name: SyncTable, id: string): void {
+    const children: Partial<Record<SyncTable, [SyncTable, string][]>> = {
+      projects: [['rooms', 'project_id'], ['project_versions', 'project_id']],
+      rooms: [['walls', 'room_id']],
+      walls: [['photos', 'wall_id'], ['measurements', 'wall_id']],
+      photos: [['measurements', 'photo_id']],
+    };
+    for (const [child, fk] of children[name] ?? []) {
+      for (const [cid, row] of [...this.table(child)]) {
+        if (row[fk] === id) {
+          this.table(child).delete(cid);
+          this.cascade(child, cid);
+        }
+      }
+    }
+  }
+
+  async upload(bucket: string, path: string, blob: Blob): Promise<WriteResult> {
+    if (this.offline) return { kind: 'retry', message: 'Failed to fetch' };
+    if (!path.startsWith(`${this.ownerId}/`)) return { kind: 'error', code: '403', message: 'new row violates row-level security policy' };
+    this.files.set(`${bucket}/${path}`, blob);
+    return { kind: 'ok', row: null };
+  }
+
+  async download(bucket: string, path: string): Promise<ReadResult<Blob>> {
+    if (this.offline) return { kind: 'retry', message: 'Failed to fetch' };
+    const blob = this.files.get(`${bucket}/${path}`);
+    return blob ? { kind: 'ok', value: blob } : { kind: 'error', code: '404', message: 'Object not found' };
+  }
+
+  async removeFiles(bucket: string, paths: readonly string[]): Promise<WriteResult> {
+    if (this.offline) return { kind: 'retry', message: 'Failed to fetch' };
+    for (const p of paths) this.files.delete(`${bucket}/${p}`);
     return { kind: 'ok', row: null };
   }
 
