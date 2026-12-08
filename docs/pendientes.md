@@ -22,3 +22,5 @@
 | Separación entre canalizaciones | Añadir distancias a otras instalaciones cuando estén verificadas las tablas del REBT | Claude | 8 |
 | Dimensionamiento eléctrico | Intensidad admisible, caída de tensión y protecciones por circuito con tablas del REBT verificadas | Claude | 12 |
 | Material auxiliar | Abrazaderas, tacos, yeso, bornas: desde el catálogo con reglas editables | Claude | 9 |
+| Condiciones por defecto | Guardar en Ajustes unas condiciones comerciales y validez por defecto para los presupuestos | Claude | 12 |
+| Prueba real del presupuesto | Cargar el catálogo real de ITREC (CSV) y emitir un presupuesto de prueba | Oscar | 9 |

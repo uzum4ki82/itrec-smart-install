@@ -36,13 +36,14 @@ export const SCREENS = [
   { id: 'project-quantities', path: '/proyectos/:projectId/mediciones', title: 'Mediciones del proyecto', summary: 'Rozas, canalizaciones, conductores por circuito y sección, cajas, mecanismos y accesorios, con su origen.', phase: 8, nav: 'none' },
   { id: 'materials', path: '/materiales', title: 'Materiales', summary: 'Catálogo editable con precios introducidos por ITREC e importación CSV.', phase: 9, nav: 'secondary' },
   { id: 'estimates', path: '/presupuestos', title: 'Presupuestos', summary: 'Materiales, mano de obra, desplazamientos, descuentos, base imponible, IVA y total.', phase: 9, nav: 'secondary' },
+  { id: 'estimate', path: '/proyectos/:projectId/presupuestos/:estimateId', title: 'Presupuesto', summary: 'Partidas desde las mediciones, precios del catálogo, totales, emisión con versión fija y revisiones.', phase: 9, nav: 'none' },
   { id: 'documents', path: '/documentos', title: 'Documentos', summary: 'Foto anotada, plano 2D, materiales, mediciones y presupuesto en PDF.', phase: 10, nav: 'secondary' },
 ] as const satisfies readonly ScreenDef[];
 
 export type ScreenId = (typeof SCREENS)[number]['id'];
 
 /** Fase de desarrollo actualmente completada. Se actualiza al cerrar cada fase. */
-export const COMPLETED_PHASE = 8;
+export const COMPLETED_PHASE = 9;
 
 export function isScreenAvailable(screen: ScreenDef, completedPhase: number = COMPLETED_PHASE): boolean {
   return screen.phase <= completedPhase;

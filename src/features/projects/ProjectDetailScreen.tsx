@@ -13,6 +13,7 @@ import { INSTALLATION_TYPES, PROJECT_STATUS } from './labels';
 import { RoomsSection } from '@/features/rooms/RoomsSection';
 import { VersionsSection } from './VersionsSection';
 import { CircuitsSection } from '@/features/editor/CircuitsSection';
+import { EstimatesSection } from '@/features/estimates/EstimatesSection';
 
 export function ProjectDetailScreen() {
   const { projectId = '' } = useParams();
@@ -100,6 +101,7 @@ function ProjectDetail({ project }: { readonly project: ProjectRow }) {
           Ver mediciones
         </Link>
       </Card>
+      <EstimatesSection projectId={project.id} />
       <VersionsSection projectId={project.id} />
     </Page>
   );

@@ -11,6 +11,10 @@ export type MeasurementRow = Tables<'measurements'>;
 export type CircuitRow = Tables<'circuits'>;
 export type ElementRow = Tables<'elements'>;
 export type RouteRow = Tables<'routes'>;
+export type SupplierRow = Tables<'suppliers'>;
+export type MaterialRow = Tables<'materials'>;
+export type EstimateRow = Tables<'estimates'>;
+export type EstimateItemRow = Tables<'estimate_items'>;
 
 export type ProjectStatus = Enums<'project_status'>;
 export type InstallationType = Enums<'installation_type'>;
@@ -23,9 +27,11 @@ export type SurfaceKind = Enums<'surface_kind'>;
 export type ChannelType = Enums<'channel_type'>;
 export type DataOrigin = Enums<'data_origin'>;
 export type ReviewStatus = Enums<'review_status'>;
+export type MaterialCategory = Enums<'material_category'>;
+export type EstimateStatus = Enums<'estimate_status'>;
 
 /** Tablas que se replican en el dispositivo, en orden de dependencias. */
-export const SYNC_TABLES = ['profiles', 'clients', 'projects', 'project_versions', 'rooms', 'walls', 'photos', 'measurements', 'circuits', 'elements', 'routes'] as const;
+export const SYNC_TABLES = ['profiles', 'clients', 'projects', 'project_versions', 'rooms', 'walls', 'photos', 'measurements', 'circuits', 'elements', 'routes', 'suppliers', 'materials', 'estimates', 'estimate_items'] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
 export interface RowByTable {
@@ -40,7 +46,11 @@ export interface RowByTable {
   circuits: CircuitRow;
   elements: ElementRow;
   routes: RouteRow;
+  suppliers: SupplierRow;
+  materials: MaterialRow;
+  estimates: EstimateRow;
+  estimate_items: EstimateItemRow;
 }
 
 /** Campos que gestiona el servidor y nunca se envían en un cambio. */
-export const SERVER_FIELDS = ['owner_id', 'created_at', 'updated_at', 'version'] as const;
+export const SERVER_FIELDS = ['owner_id', 'created_at', 'updated_at', 'version', 'margin_pct'] as const;

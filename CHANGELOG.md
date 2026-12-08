@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.9.0] - 2026-12-08 · FASE 9: catálogo y presupuestos
+
+### Añadido
+- Catálogo de materiales y proveedores (vacío, editable, importación CSV con errores por línea, margen sobre venta).
+- Presupuestos desde las mediciones: partidas con origen, material del catálogo, cantidad de compra en la unidad de venta, mano de obra, desplazamientos, gastos, descuentos, IVA, validez y condiciones.
+- Totales en céntimos con redondeo único por importe.
+- Emisión con versión fija del proyecto, presupuesto bloqueado, aceptado/rechazado y revisiones.
+
 ## [0.8.0] - 2026-12-08 · FASE 8: mediciones
 
 ### Añadido

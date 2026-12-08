@@ -16,9 +16,9 @@ test('muestra la navegación principal con identidad ITREC', async ({ page }) =>
 });
 
 test('las pantallas no implementadas indican su fase', async ({ page }) => {
-  await page.goto('/presupuestos');
-  await expect(page.getByRole('heading', { level: 1, name: 'Presupuestos' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Disponible en la fase 9' })).toBeVisible();
+  await page.goto('/documentos');
+  await expect(page.getByRole('heading', { level: 1, name: 'Documentos' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Disponible en la fase 10' })).toBeVisible();
 });
 
 test('la navegación lleva a la pantalla correcta', async ({ page }) => {

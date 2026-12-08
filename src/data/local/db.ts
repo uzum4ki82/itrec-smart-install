@@ -64,6 +64,10 @@ export class LocalDb extends Dexie {
   circuits!: Table<RowByTable['circuits'], string>;
   elements!: Table<RowByTable['elements'], string>;
   routes!: Table<RowByTable['routes'], string>;
+  suppliers!: Table<RowByTable['suppliers'], string>;
+  materials!: Table<RowByTable['materials'], string>;
+  estimates!: Table<RowByTable['estimates'], string>;
+  estimate_items!: Table<RowByTable['estimate_items'], string>;
   files!: Table<FileRecord, string>;
   outbox!: Table<OutboxEntry, number>;
   conflicts!: Table<ConflictRecord, number>;
@@ -93,6 +97,13 @@ export class LocalDb extends Dexie {
       circuits: 'id, project_id',
       elements: 'id, room_id, wall_id, circuit_id',
       routes: 'id, room_id, circuit_id',
+    });
+    // FASE 9: catálogo y presupuestos.
+    this.version(4).stores({
+      suppliers: 'id, name',
+      materials: 'id, code, category, supplier_id',
+      estimates: 'id, project_id, number',
+      estimate_items: 'id, estimate_id, material_id',
     });
   }
 

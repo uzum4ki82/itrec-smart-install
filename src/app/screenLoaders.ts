@@ -14,6 +14,9 @@ export const loaders = {
   roomEditor: () => import('@/features/editor/RoomEditorScreen'),
   editorPicker: () => import('@/features/editor/EditorPickerScreen'),
   quantities: () => import('@/features/quantities/ProjectQuantitiesScreen'),
+  catalog: () => import('@/features/catalog/CatalogScreen'),
+  estimates: () => import('@/features/estimates/EstimatesScreen'),
+  estimate: () => import('@/features/estimates/EstimateScreen'),
 };
 
 /**

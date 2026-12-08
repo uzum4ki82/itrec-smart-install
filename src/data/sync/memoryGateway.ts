@@ -39,6 +39,9 @@ export class MemoryGateway implements RemoteGateway {
       circuits: ['project_id', 'projects'],
       elements: ['room_id', 'rooms'],
       routes: ['room_id', 'rooms'],
+      materials: ['supplier_id', 'suppliers'],
+      estimates: ['project_id', 'projects'],
+      estimate_items: ['estimate_id', 'estimates'],
     };
     const ref = refs[name];
     if (!ref) return true;
@@ -82,7 +85,8 @@ export class MemoryGateway implements RemoteGateway {
 
   private cascade(name: SyncTable, id: string): void {
     const children: Partial<Record<SyncTable, [SyncTable, string][]>> = {
-      projects: [['rooms', 'project_id'], ['project_versions', 'project_id'], ['circuits', 'project_id']],
+      projects: [['rooms', 'project_id'], ['project_versions', 'project_id'], ['circuits', 'project_id'], ['estimates', 'project_id']],
+      estimates: [['estimate_items', 'estimate_id']],
       rooms: [['walls', 'room_id'], ['elements', 'room_id'], ['routes', 'room_id']],
       walls: [['photos', 'wall_id'], ['measurements', 'wall_id'], ['elements', 'wall_id']],
       photos: [['measurements', 'photo_id']],

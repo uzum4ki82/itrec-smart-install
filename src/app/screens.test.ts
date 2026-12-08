@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SCREENS, isScreenAvailable } from './screens';
 
 describe('registro de pantallas', () => {
-  it('contiene las 14 pantallas del MVP, restablecer contraseña, las fichas de proyecto, cliente, pared y foto, y las mediciones del proyecto', () => {
-    expect(SCREENS).toHaveLength(21);
+  it('contiene las 14 pantallas del MVP, restablecer contraseña, las fichas de proyecto, cliente, pared y foto, las mediciones y el presupuesto', () => {
+    expect(SCREENS).toHaveLength(22);
   });
 
   it('las pantallas de la fase 3 ya están disponibles', () => {
