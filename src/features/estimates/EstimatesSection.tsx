@@ -32,7 +32,7 @@ export function EstimatesSection({ projectId }: { readonly projectId: string }) 
     try {
       const takeoff = computeTakeoff(await loadTakeoffData(ctx.db, projectId));
       const profile = await ctx.db.profiles.get(ctx.userId);
-      const e = await createEstimateFromTakeoff(ctx, { projectId, takeoff, vatRate: profile?.default_vat_rate ?? 21 });
+      const e = await createEstimateFromTakeoff(ctx, { projectId, takeoff, vatRate: profile?.default_vat_rate ?? 21, terms: profile?.default_terms ?? null });
       await navigate(`/proyectos/${projectId}/presupuestos/${e.id}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo crear el presupuesto.');

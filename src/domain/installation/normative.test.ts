@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countBends, itcBt21Warnings } from './normative';
+import { countBends, itcBt21Warnings, minTubeDiameterMm, tubeDiameterWarning, type TubeConductors } from './normative';
 import { buildRoomLayout, type WallInput } from './roomLayout';
 import type { PathPoint } from './routePath';
 
@@ -36,5 +36,26 @@ describe('ITC-BT-21', () => {
     expect(codes(mid, 'surface_tube')).toEqual([]);
     expect(codes([w('A', 1000, 2000), w('A', 3000, 2000)])).toEqual([]); // a 50 cm del techo
     expect(codes([w('A', 1000, 500), w('A', 3000, 500)])).toEqual([]); // a 50 cm del suelo
+  });
+});
+
+describe('ITC-BT-21: diámetro mínimo del tubo', () => {
+  const c = (section: number | null, extra: Partial<TubeConductors> = {}): TubeConductors => ({ conductor_section_mm2: section, phase_conductors: 1, has_neutral: true, has_protective: true, ...extra });
+  it('lee las tablas 2 y 5 por sección y número de conductores', () => {
+    expect(minTubeDiameterMm('embedded_tube', c(2.5))).toBe(20); // 3 conductores, tabla 5
+    expect(minTubeDiameterMm('surface_tube', c(2.5))).toBe(16); // tabla 2
+    expect(minTubeDiameterMm('embedded_tube', c(1.5))).toBe(16);
+    expect(minTubeDiameterMm('embedded_tube', c(6, { phase_conductors: 3 }))).toBe(25); // 5 conductores
+  });
+  it('no inventa fuera de la tabla', () => {
+    expect(minTubeDiameterMm('trunking', c(2.5))).toBeNull();
+    expect(minTubeDiameterMm('embedded_tube', c(null))).toBeNull();
+    expect(minTubeDiameterMm('embedded_tube', c(25))).toBeNull();
+    expect(minTubeDiameterMm('embedded_tube', c(2.5, { phase_conductors: 4 }))).toBeNull(); // 6 conductores
+  });
+  it('avisa si el tubo es menor que el mínimo', () => {
+    expect(tubeDiameterWarning('embedded_tube', 16, c(2.5))?.message).toContain('20 mm como mínimo');
+    expect(tubeDiameterWarning('embedded_tube', 20, c(2.5))).toBeNull();
+    expect(tubeDiameterWarning('embedded_tube', null, c(2.5))).toBeNull();
   });
 });

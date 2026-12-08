@@ -106,4 +106,10 @@ describe('mediciones', () => {
     expect(t.counted.routes).toBe(0);
     expect(t.warnings[0]?.code).toBe('invalid');
   });
+  it('avisa de tubos más finos que el mínimo de la ITC-BT-21', () => {
+    const ok = computeTakeoff({ rooms, elements: [], routes: [up], circuits: [c1] });
+    expect(ok.warnings.find((w) => w.code === 'itc-bt-21-diameter')).toBeUndefined();
+    const thin = computeTakeoff({ rooms, elements: [], routes: [{ ...up, nominal_diameter_mm: 16 }], circuits: [c1] });
+    expect(thin.warnings.find((w) => w.code === 'itc-bt-21-diameter')?.refs).toEqual(['rt1']);
+  });
 });

@@ -98,7 +98,7 @@ async function insertItem(ctx: RepoContext, estimateId: string, position: number
   return row;
 }
 
-export async function createEstimateFromTakeoff(ctx: RepoContext, input: { projectId: string; takeoff: Takeoff; vatRate: number; today?: Date }): Promise<EstimateRow> {
+export async function createEstimateFromTakeoff(ctx: RepoContext, input: { projectId: string; takeoff: Takeoff; vatRate: number; terms?: string | null; today?: Date }): Promise<EstimateRow> {
   const year = (input.today ?? new Date()).getFullYear();
   const numbers = (await ctx.db.estimates.toArray()).map((e) => e.number);
   const estimate: EstimateRow = {
@@ -120,7 +120,7 @@ export async function createEstimateFromTakeoff(ctx: RepoContext, input: { proje
     taxable_base_cents: null,
     vat_cents: null,
     total_cents: null,
-    terms: null,
+    terms: input.terms ?? null,
     notes: null,
   };
   await insertLocal(ctx.db, 'estimates', estimate);
@@ -229,6 +229,14 @@ export function issueProblems(estimate: EstimateRow, items: readonly EstimateIte
 
 export type IssueResult = { readonly ok: true } | { readonly ok: false; readonly message: string };
 
+/** Fecha de validez: emisión + días (calendario), en AAAA-MM-DD. */
+export function validUntilFrom(issueDate: string, days: number | null | undefined): string | null {
+  if (!days) return null;
+  const d = new Date(`${issueDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export async function issueEstimate(ctx: RepoContext, deps: { readonly engine: SyncEngine; readonly remote: RemoteGateway }, id: string): Promise<IssueResult> {
   const estimate = await draftOf(ctx.db, id);
   const items = await ctx.db.estimate_items.where('estimate_id').equals(id).toArray();
@@ -240,10 +248,13 @@ export async function issueEstimate(ctx: RepoContext, deps: { readonly engine: S
   for (const [i, item] of items.entries()) {
     if (item.line_total_cents !== t.lineTotals[i]) await updateLocal(ctx.db, 'estimate_items', item.id, { line_total_cents: t.lineTotals[i] ?? 0 });
   }
+  const issueDate = new Date().toISOString().slice(0, 10);
+  const profile = await ctx.db.profiles.get(ctx.userId);
   await updateLocal(ctx.db, 'estimates', id, {
     status: 'issued',
     project_version_id: version.version.id,
-    issue_date: new Date().toISOString().slice(0, 10),
+    issue_date: issueDate,
+    valid_until: estimate.valid_until ?? validUntilFrom(issueDate, profile?.default_validity_days),
     subtotal_cents: t.subtotalCents,
     taxable_base_cents: t.taxableBaseCents,
     vat_cents: t.vatCents,

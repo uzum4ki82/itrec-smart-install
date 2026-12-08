@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.12.0] - 2026-12-08 · FASE 12: pruebas y optimización
+
+### Añadido
+- Diámetro mínimo del tubo según la ITC-BT-21 (tablas 2 y 5): mínimo visible en el editor y aviso en el editor y en mediciones.
+- Ajustes: condiciones comerciales por defecto y validez de los presupuestos en días (migración 0005).
+- Pruebas E2E de accesibilidad y uso táctil en las pantallas principales.
+
+### Cambiado
+- Las tareas no incluidas en el MVP quedan marcadas «tras el MVP» en `docs/pendientes.md`.
+
 ## [0.11.0] - 2026-12-08 · FASE 11: PWA y Android
 
 ### Añadido

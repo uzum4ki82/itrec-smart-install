@@ -6,7 +6,7 @@ import type { ProfileRow } from '@/data/model';
 import { updateProfile } from '@/data/repositories/profile';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { AutoSaveField, parsers } from '@/features/shared/AutoSaveField';
-import { parseVatRate } from './vat';
+import { parseValidityDays, parseVatRate } from './vat';
 import { AppCard } from './AppCard';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
@@ -67,6 +67,23 @@ export function SettingsScreen() {
                 text={String(profile.default_vat_rate).replace('.', ',')}
                 parse={parseVatRate}
                 onSave={(default_vat_rate) => save({ default_vat_rate })}
+              />
+              <AutoSaveField
+                label="Validez de los presupuestos (días)"
+                inputMode="decimal"
+                hint="Al emitir, si el presupuesto no tiene fecha de validez, vale estos días. Vacío: sin fecha."
+                text={profile.default_validity_days ? String(profile.default_validity_days) : ''}
+                parse={parseValidityDays}
+                onSave={(default_validity_days) => save({ default_validity_days })}
+              />
+              <AutoSaveField
+                className="sm:col-span-2"
+                multiline
+                label="Condiciones comerciales por defecto"
+                hint="Se copian en cada presupuesto nuevo; se pueden cambiar en él."
+                text={profile.default_terms ?? ''}
+                parse={parsers.optionalText}
+                onSave={(default_terms) => save({ default_terms })}
               />
             </div>
             <p className="mt-3 text-sm text-itrec-ink-soft">Estos datos aparecerán en los documentos y presupuestos.</p>

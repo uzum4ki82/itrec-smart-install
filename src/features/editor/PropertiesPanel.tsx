@@ -1,6 +1,6 @@
 import type { RoomLayout } from '@/domain/installation/roomLayout';
 import { measureRoute, type PathPoint } from '@/domain/installation/routePath';
-import { itcBt21Warnings } from '@/domain/installation/normative';
+import { itcBt21Warnings, minTubeDiameterMm, tubeDiameterWarning } from '@/domain/installation/normative';
 import { routeWarnings, type DesignWarning } from '@/domain/installation/rules';
 import { wallSegmentAngles, wallsOnPath } from '@/domain/installation/views';
 import { formatLength, parseLength } from '@/domain/units/length';
@@ -158,7 +158,12 @@ export function RoutePanel({
   readonly onDelete: () => void;
 }) {
   const path = routePath(route);
-  const { measure, warnings } = routeAnalysis(layout, path, route.channel_type, structural);
+  const analysis = routeAnalysis(layout, path, route.channel_type, structural);
+  const { measure } = analysis;
+  const circuit = circuits.find((c) => c.id === route.circuit_id);
+  const diameterWarning = tubeDiameterWarning(route.channel_type, route.nominal_diameter_mm, circuit);
+  const warnings = diameterWarning ? [...analysis.warnings, diameterWarning] : analysis.warnings;
+  const minDiameter = circuit ? minTubeDiameterMm(route.channel_type, circuit) : null;
   const name = (id: string | null) => {
     const e = id ? elements.find((x) => x.id === id) : undefined;
     return e ? ELEMENT_TYPES[e.type].label : 'punto libre';
@@ -185,6 +190,7 @@ export function RoutePanel({
         value={route.nominal_diameter_mm ? String(route.nominal_diameter_mm) : ''}
         options={DIAMETER_OPTIONS}
         onChange={(v) => onChange({ nominal_diameter_mm: v ? Number(v) : null })}
+        hint={minDiameter ? `Mínimo según ITC-BT-21 para este circuito: ${minDiameter} mm.` : undefined}
       />
       <SelectField label="Circuito" value={route.circuit_id ?? ''} options={circuitOptions(circuits)} onChange={(v) => onChange({ circuit_id: v || null })} />
       <Warnings warnings={warnings} />

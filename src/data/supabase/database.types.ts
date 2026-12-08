@@ -579,6 +579,8 @@ export type Database = {
           address: string | null;
           company_name: string | null;
           created_at: string;
+          default_terms: string | null;
+          default_validity_days: number | null;
           default_vat_rate: number;
           email: string | null;
           full_name: string | null;
@@ -593,6 +595,8 @@ export type Database = {
           address?: string | null;
           company_name?: string | null;
           created_at?: string;
+          default_terms?: string | null;
+          default_validity_days?: number | null;
           default_vat_rate?: number;
           email?: string | null;
           full_name?: string | null;
@@ -607,6 +611,8 @@ export type Database = {
           address?: string | null;
           company_name?: string | null;
           created_at?: string;
+          default_terms?: string | null;
+          default_validity_days?: number | null;
           default_vat_rate?: number;
           email?: string | null;
           full_name?: string | null;

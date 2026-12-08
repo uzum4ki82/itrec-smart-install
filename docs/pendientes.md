@@ -12,21 +12,21 @@
 | Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
 | TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |
 | Prueba real de fotos | Fotografiar una pared real, calibrarla y comprobar una medida con cinta | Oscar | 4 |
-| Girar y recortar fotos | Hoy solo se aplica la orientación EXIF | Claude | 12 |
-| Archivos huérfanos | Tarea que borre en Storage archivos sin fila (si un borrado falla) | Claude | 12 |
+| Girar y recortar fotos | Hoy solo se aplica la orientación EXIF | Claude | tras el MVP |
+| Archivos huérfanos | Tarea que borre en Storage archivos sin fila (si un borrado falla) | Claude | tras el MVP |
 | Prueba real del editor | Dibujar una habitación real en el móvil (alzados, planta y foto) | Oscar | 5 |
 | Puertas y ventanas con tamaño | Hoy son puntos; pasar a rectángulos con ancho y alto y evitar rozas a través de ellas | Claude | 7 |
-| Cambios pendientes a elementos borrados | Si un recorrido tiene un cambio sin enviar que apunta a un elemento ya borrado, el servidor lo rechaza (se puede descartar en Inicio) | Claude | 12 |
+| Cambios pendientes a elementos borrados | Si un recorrido tiene un cambio sin enviar que apunta a un elemento ya borrado, el servidor lo rechaza (se puede descartar en Inicio) | Claude | tras el MVP |
 | Comprobar la Edge Function | `deno check` y prueba real de `analyze-photo` (este entorno no tiene Deno ni proveedor) | Claude | 6 |
-| Parámetros de diseño configurables | Banda superior (30 cm), holguras junto a huecos y equivalencia de curvas: pasarlos a Ajustes | Claude | 12 |
+| Parámetros de diseño configurables | Banda superior (30 cm), holguras junto a huecos y equivalencia de curvas: pasarlos a Ajustes | Claude | tras el MVP |
 | Separación entre canalizaciones | Añadir distancias a otras instalaciones cuando estén verificadas las tablas del REBT | Claude | 8 |
-| Dimensionamiento eléctrico | Intensidad admisible, caída de tensión y protecciones por circuito con tablas del REBT verificadas | Claude | 12 |
+| Dimensionamiento eléctrico | Intensidad admisible, caída de tensión y protecciones por circuito con tablas del REBT verificadas | Claude | tras el MVP |
 | Material auxiliar | Abrazaderas, tacos, yeso, bornas: desde el catálogo con reglas editables | Claude | 9 |
-| Condiciones por defecto | Guardar en Ajustes unas condiciones comerciales y validez por defecto para los presupuestos | Claude | 12 |
 | Prueba real del presupuesto | Cargar el catálogo real de ITREC (CSV) y emitir un presupuesto de prueba | Oscar | 9 |
-| Tablas ITC-BT-21 y ITC-BT-25 | Diámetro mínimo de tubo por conductores, circuitos mínimos de vivienda y secciones; verificar contra el BOE e incorporarlas | Claude | 12 |
+| Cotejo de tablas 2 y 5 (ITC-BT-21) | Comprobar los diámetros mínimos incorporados contra el PDF del BOE (en especial 4 y 6 mm² con 4–5 conductores) | Oscar / Claude | 12 |
+| Tablas ITC-BT-25 | Circuitos mínimos de vivienda, secciones y protecciones: verificar contra el BOE e incorporarlas (requiere indicar el tipo de circuito C1–C12) | Claude | — |
 | Separación de 3 cm (ITC-BT-20) | Cuando se dibujen otras instalaciones, comprobar la separación | Claude | — |
 | Prueba real de documentos | Descargar informe, planos y presupuesto en el móvil y en Windows, e imprimir uno | Oscar | 10 |
-| Guardar documentos | Subir los PDF emitidos a Storage (tabla `documents`) para conservarlos con su versión | Claude | 12 |
+| Guardar documentos | Subir los PDF emitidos a Storage (tabla `documents`) para conservarlos con su versión | Claude | tras el MVP |
 | Prueba real en Android | Instalar la PWA en el móvil, trabajar sin cobertura y comprobar la sincronización al volver | Oscar | 11 |
 | Fotos compartidas | Recibir fotos desde la galería con «Compartir» (Web Share Target) | Claude | — |

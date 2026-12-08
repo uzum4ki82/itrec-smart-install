@@ -9,6 +9,7 @@ import type { RepoContext } from './common';
 import {
   addManualItem,
   createEstimateFromTakeoff,
+  validUntilFrom,
   estimateTotals,
   issueEstimate,
   itemSource,
@@ -107,5 +108,9 @@ describe('presupuestos', () => {
     await expect(newRevision(ctx, e.id)).rejects.toThrow('borrador');
     await issueEstimate(ctx, deps, rev.id);
     expect((await db.estimates.get(e.id))?.status).toBe('superseded');
+  });
+  it('calcula la validez desde la emisión', () => {
+    expect(validUntilFrom('2026-12-08', 30)).toBe('2027-01-07');
+    expect(validUntilFrom('2026-12-08', null)).toBeNull();
   });
 });

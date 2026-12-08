@@ -72,3 +72,60 @@ export function itcBt21Warnings(layout: RoomLayout, path: readonly PathPoint[], 
   }
   return out;
 }
+
+/**
+ * ITC-BT-21, apartado 1.2 (obligación): diámetro exterior mínimo del tubo según la sección y
+ * el número de conductores unipolares. Tabla 2: canalizaciones fijas en superficie. Tabla 5:
+ * canalizaciones empotradas. Filas de 1,5 a 16 mm² (las de interiores); para otras secciones,
+ * o más de 5 conductores, la norma pide calcularlo por sección interior y aquí no se comprueba.
+ * Valores cotejados en dos transcripciones del REBT (pendiente de cotejo con el PDF del BOE).
+ */
+const TUBE_TABLES: Record<'surface_tube' | 'embedded_tube', Record<string, readonly number[]>> = {
+  surface_tube: {
+    '1.5': [12, 12, 16, 16, 16],
+    '2.5': [12, 12, 16, 16, 20],
+    '4': [12, 16, 20, 20, 20],
+    '6': [12, 16, 20, 20, 25],
+    '10': [16, 20, 25, 32, 32],
+    '16': [16, 25, 32, 32, 32],
+  },
+  embedded_tube: {
+    '1.5': [12, 12, 16, 16, 20],
+    '2.5': [12, 16, 20, 20, 20],
+    '4': [12, 16, 20, 20, 25],
+    '6': [12, 16, 25, 25, 25],
+    '10': [16, 25, 25, 32, 32],
+    '16': [20, 25, 32, 32, 40],
+  },
+};
+
+export interface TubeConductors {
+  readonly conductor_section_mm2: number | null;
+  readonly phase_conductors: number;
+  readonly has_neutral: boolean;
+  readonly has_protective: boolean;
+}
+
+export function conductorCount(c: TubeConductors): number {
+  return c.phase_conductors + (c.has_neutral ? 1 : 0) + (c.has_protective ? 1 : 0);
+}
+
+/** Diámetro exterior mínimo (mm) o null si la tabla no cubre el caso. */
+export function minTubeDiameterMm(channel: Channel, c: TubeConductors): number | null {
+  if (channel === 'trunking' || c.conductor_section_mm2 === null) return null;
+  const n = conductorCount(c);
+  const row = TUBE_TABLES[channel][String(c.conductor_section_mm2)];
+  return row && n >= 1 && n <= 5 ? (row[n - 1] ?? null) : null;
+}
+
+export function tubeDiameterWarning(channel: Channel, diameterMm: number | null, c: TubeConductors | null | undefined): DesignWarning | null {
+  if (!c || diameterMm === null) return null;
+  const min = minTubeDiameterMm(channel, c);
+  if (min === null || diameterMm >= min) return null;
+  const table = channel === 'embedded_tube' ? 'tabla 5, empotrado' : 'tabla 2, en superficie';
+  return {
+    severity: 'warn',
+    code: 'itc-bt-21-diameter',
+    message: `ITC-BT-21, ${table} (obligatorio): para ${conductorCount(c)} conductores de ${String(c.conductor_section_mm2).replace('.', ',')} mm² el tubo debe ser de ${min} mm como mínimo; tiene ${diameterMm} mm.`,
+  };
+}

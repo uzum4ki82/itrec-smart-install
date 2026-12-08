@@ -4,7 +4,7 @@ PWA profesional de ITREC para replanteo, mediciones y presupuestos de instalacio
 
 > La IA propone. El motor geométrico calcula. El instalador valida.
 
-**Estado:** FASES 1 a 11 completadas (base técnica y seguridad; identidad y acceso; clientes, proyectos, habitaciones y paredes sin conexión; fotografías y calibración; motor geométrico y editor; IA intercambiable, pendiente de activar proveedor; optimización de recorridos; mediciones; catálogo y presupuestos; documentos PDF; PWA instalable en Android y Windows, pendiente de publicar). Siguiente: FASE 12, pruebas y optimización. Instalación: [`docs/instalar.md`](docs/instalar.md). Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
+**Estado:** MVP completo: FASES 1 a 12 completadas (base técnica y seguridad; identidad y acceso; clientes, proyectos, habitaciones y paredes sin conexión; fotografías y calibración; motor geométrico y editor; IA intercambiable, pendiente de activar proveedor; optimización de recorridos; mediciones; catálogo y presupuestos; documentos PDF; PWA instalable en Android y Windows, pendiente de publicar; pruebas y optimización). Pendiente: publicar la app y probarla en obra. Instalación: [`docs/instalar.md`](docs/instalar.md). Consulta [`CHANGELOG.md`](CHANGELOG.md) y [`docs/pendientes.md`](docs/pendientes.md).
 
 ## Requisitos
 

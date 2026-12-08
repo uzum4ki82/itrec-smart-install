@@ -99,3 +99,17 @@ test('presupuesto: partidas con precio del catálogo, totales al céntimo, emisi
   await expect(page.getByTestId('total')).toHaveText(/^152,94\s€$/);
   await expect(page.getByRole('button', { name: 'Emitir presupuesto' })).toBeEnabled();
 });
+
+test('las condiciones comerciales de Ajustes se copian en los presupuestos nuevos', async ({ page }) => {
+  await page.goto('/ajustes');
+  await fillAndBlur(page, page.getByRole('main'), 'Condiciones comerciales por defecto', 'Pago 50 % al inicio y 50 % al terminar.');
+  await fillAndBlur(page, page.getByRole('main'), 'Validez de los presupuestos (días)', '30');
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  expect(rowsOf(store, 'profiles')[0]).toMatchObject({ default_terms: 'Pago 50 % al inicio y 50 % al terminar.', default_validity_days: 30 });
+
+  await page.goto('/proyectos/nuevo');
+  await page.getByLabel('Título').fill('Obra con condiciones');
+  await page.getByRole('button', { name: 'Crear proyecto' }).click();
+  await page.getByRole('button', { name: 'Nuevo presupuesto' }).click();
+  await expect(page.getByLabel('Condiciones comerciales', { exact: true })).toHaveValue('Pago 50 % al inicio y 50 % al terminar.');
+});

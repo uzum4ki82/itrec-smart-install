@@ -9,3 +9,12 @@ export function parseVatRate(text: string): Validation<number> {
   return { ok: true, value: Math.round(value * 100) / 100 };
 }
 
+
+/** Días de validez (1–365) o vacío para «sin fecha». */
+export function parseValidityDays(text: string): Validation<number | null> {
+  const t = text.trim();
+  if (t === '') return { ok: true, value: null };
+  const value = Number(t);
+  if (!Number.isInteger(value) || value < 1 || value > 365) return { ok: false, message: 'Escribe un número de días entre 1 y 365, o déjalo vacío.' };
+  return { ok: true, value };
+}

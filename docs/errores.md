@@ -12,3 +12,5 @@
 | 2026-12-08 | El esqueleto de carga era invisible | Mismo color que el fondo | Color de borde |
 | 2026-12-08 | En Android, el plano desbordaba la pantalla en horizontal | `aspect-ratio` con altura mínima ensanchaba el visor dentro de la rejilla | Altura calculada por JavaScript y columna `minmax(0, 1fr)` |
 | 2026-12-08 | Rótulos de pared encima de la línea superior del alzado | Texto anclado por arriba | Anclaje por la base del texto |
+| 2026-12-08 | Las descargas de PDF con tildes o «ñ» en el nombre se guardaban como «download» | Chromium descarta el nombre de una descarga `blob:` que no es ASCII | Nombres de archivo sin tildes (FASE 10) |
+| 2026-12-08 | Una transcripción de la ITC-BT-21 (tabla 5) difiere de otras dos en 4 y 6 mm² | Texto extraído por columnas de un PDF | Se usan los valores coincidentes de dos fuentes; pendiente cotejo con el BOE |
