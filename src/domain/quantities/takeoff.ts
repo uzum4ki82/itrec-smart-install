@@ -1,4 +1,5 @@
 import type { RoomLayout } from '@/domain/installation/roomLayout';
+import { itcBt21Warnings } from '@/domain/installation/normative';
 import { surfaceBreakdown, type PathPoint } from '@/domain/installation/routePath';
 
 /**
@@ -56,7 +57,10 @@ export interface TakeoffParams {
   readonly wastePct: Partial<Record<Category, number>>;
 }
 
-/** Valores por defecto: parámetros de trabajo de la herramienta, no requisitos reglamentarios. */
+/**
+ * Valores por defecto. El REBT no fija la reserva de cable para conexionar ni el desperdicio:
+ * son parámetros de trabajo de la herramienta (buena práctica), no requisitos reglamentarios.
+ */
 export const DEFAULT_TAKEOFF_PARAMS: TakeoffParams = { cableEndReserveMm: 200, wastePct: {} };
 
 export interface QuantitySource {
@@ -189,6 +193,8 @@ export function computeTakeoff(
   const noSection: string[] = [];
   const noDiameter: string[] = [];
   const embeddedCeiling: string[] = [];
+  const tooManyBends: string[] = [];
+  const tooLong: string[] = [];
   let countedRoutes = 0;
 
   for (const r of routes) {
@@ -199,6 +205,10 @@ export function computeTakeoff(
       continue;
     }
     countedRoutes++;
+    for (const w of itcBt21Warnings(room.layout, r.path, r.channel_type)) {
+      if (w.code === 'itc-bt-21-curves') tooManyBends.push(r.id);
+      if (w.code === 'itc-bt-21-registers') tooLong.push(r.id);
+    }
     const src = (amountMm: number): QuantitySource => ({ kind: 'route', id: r.id, roomId: r.room_id, amount: amountMm / 1000 });
     // Rozas: solo con tubo empotrado, en paredes y suelo.
     if (r.channel_type === 'embedded_tube') {
@@ -264,6 +274,8 @@ export function computeTakeoff(
   warn('no-circuit', 'Recorridos sin circuito: su cable no se calcula.', noCircuit);
   warn('no-section', 'Circuitos sin sección de conductor: su cable no se calcula.', [...new Set(noSection)]);
   warn('no-diameter', 'Tubos sin diámetro: se miden aparte hasta que lo indiques.', noDiameter);
+  warn('itc-bt-21-curves', 'ITC-BT-21, 2.1 (obligatorio): tubos con más de 3 curvas sin registro intermedio. Añade cajas de registro en el editor.', tooManyBends);
+  warn('itc-bt-21-registers', 'ITC-BT-21, 2.1 (obligatorio): tubos de más de 15 m: comprueba que haya registros intermedios.', tooLong);
   warn('embedded-ceiling', 'Tubo empotrado por el techo: no se cuenta roza. Confirma que hay falso techo; si no, habría que rozar el forjado y requiere revisión técnica.', embeddedCeiling);
 
   return { lines: b.build(params), warnings, counted: { elements: elements.length, routes: countedRoutes } };

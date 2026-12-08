@@ -4,6 +4,8 @@ import { wallPointInPlan } from './roomLayout';
 import { surfaceBreakdown, type PathPoint } from './routePath';
 import type { DesignWarning } from './rules';
 import { developedPoint, planPoint, wallSegmentAngles } from './views';
+import { wallsOnRoute } from './perimeter';
+import { countBends, ITC_BT_21, itcBt21Warnings } from './normative';
 
 /**
  * Alternativas de recorrido entre dos puntos, calculadas de forma determinista.
@@ -24,12 +26,15 @@ export interface RouteRequest {
   readonly avoid: readonly { readonly point: PathPoint; readonly label: string; readonly clearanceMm: number }[];
   /** Hay falso techo registrable: lo que va por el techo queda oculto y accesible. */
   readonly falseCeiling: boolean;
-  /** Distancia de la banda horizontal superior al techo (parámetro de diseño, configurable). */
+  /**
+   * Distancia de las bandas horizontales al techo y al suelo. ITC-BT-21, 2.3 recomienda
+   * 50 cm como máximo; si se pide más, se limita a ese valor.
+   */
   readonly topBandOffsetMm: number;
 }
 
 export interface RouteOption {
-  readonly id: 'top-band' | 'ceiling' | 'floor' | 'vertical-first' | 'horizontal-first' | 'straight';
+  readonly id: 'top-band' | 'bottom-band' | 'ceiling' | 'floor' | 'vertical-first' | 'horizontal-first' | 'straight';
   readonly label: string;
   readonly path: readonly PathPoint[];
   readonly lengthMm: number;
@@ -79,38 +84,6 @@ export function simplifyPath(layout: RoomLayout, path: readonly PathPoint[]): Pa
   return out;
 }
 
-/** Paredes que recorre un tramo horizontal o inclinado por el desarrollo (camino más corto si la habitación cierra). */
-function wallsBetween(layout: RoomLayout, a: WallPoint, b: WallPoint): string[] {
-  const wa = wallOf(layout, a.wall_id);
-  const wb = wallOf(layout, b.wall_id);
-  if (!wa || !wb) return [];
-  const sa = wa.offset + a.u;
-  const sb = wb.offset + b.u;
-  const P = layout.perimeter;
-  const closed = layout.closureErrorMm < 1 && P > 0;
-  const forwardLen = (sb - sa + P) % P;
-  let intervals: [number, number][];
-  if (!closed) intervals = [[Math.min(sa, sb), Math.max(sa, sb)]];
-  else if (Math.abs(sb - sa) <= P / 2) intervals = [[Math.min(sa, sb), Math.max(sa, sb)]];
-  else if (forwardLen < P / 2) intervals = [[sa, P], [0, sb]];
-  else intervals = [[sb, P], [0, sa]];
-  return layout.walls.filter((w) => intervals.some(([lo, hi]) => w.offset < hi - 1e-6 && w.offset + w.length > lo + 1e-6) || w.id === a.wall_id || w.id === b.wall_id).map((w) => w.id);
-}
-
-function wallsOnRoute(layout: RoomLayout, path: readonly PathPoint[]): string[] {
-  const ids: string[] = [];
-  const add = (id: string) => {
-    if (!ids.includes(id)) ids.push(id);
-  };
-  for (let i = 0; i < path.length; i++) {
-    const p = path[i] as PathPoint;
-    if (p.surface === 'wall') add(p.wall_id);
-    const q = path[i + 1];
-    if (p.surface === 'wall' && q?.surface === 'wall' && p.wall_id !== q.wall_id) wallsBetween(layout, p, q).forEach(add);
-  }
-  return layout.walls.filter((w) => ids.includes(w.id)).map((w) => w.id);
-}
-
 function distanceToSegment(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -158,6 +131,7 @@ function analyse(req: RouteRequest, id: RouteOption['id'], label: string, raw: r
       }
     }
   }
+  warnings.push(...itcBt21Warnings(layout, path, req.channel));
   const angles = wallSegmentAngles(path);
   if (embedded && angles.some((x) => x > 1 && x < 89)) warnings.push({ severity: 'info', code: 'diagonal', message: 'Tramos inclinados: mejor en horizontal o vertical.' });
   const accessibleMm = req.channel === 'embedded_tube' ? (req.falseCeiling ? ceilingMm : 0) : m.lengthMm;
@@ -169,7 +143,7 @@ function analyse(req: RouteRequest, id: RouteOption['id'], label: string, raw: r
     chaseMm: embedded ? Math.round(wallMm + floorMm) : 0,
     ceilingMm: Math.round(ceilingMm),
     floorMm: Math.round(floorMm),
-    bends: Math.max(0, path.length - 2),
+    bends: countBends(layout, path),
     walls,
     accessibility: m.lengthMm > 0 ? Math.min(1, accessibleMm / m.lengthMm) : 0,
     warnings,
@@ -199,10 +173,12 @@ export function generateRouteOptions(req: RouteRequest): RouteOption[] {
   const wb = to.surface === 'wall' ? wallOf(layout, to.wall_id) : undefined;
 
   if (from.surface === 'wall' && to.surface === 'wall' && wa && wb) {
-    const band = Math.max(0, Math.min(wa.height, wb.height) - req.topBandOffsetMm);
+    const offset = Math.min(req.topBandOffsetMm, ITC_BT_21.recommendedHorizontalBandMm);
+    const band = Math.max(0, Math.min(wa.height, wb.height) - offset);
     options.push(analyse(req, 'top-band', 'Banda horizontal superior', [from, { ...from, v: band }, { ...to, v: band }, to]));
     options.push(analyse(req, 'vertical-first', 'En L: vertical y luego horizontal', [from, { ...from, v: to.v }, to]));
     options.push(analyse(req, 'horizontal-first', 'En L: horizontal y luego vertical', [from, { ...to, v: from.v }, to]));
+    options.push(analyse(req, 'bottom-band', 'Banda horizontal inferior', [from, { ...from, v: offset }, { ...to, v: offset }, to]));
     for (const surface of ['ceiling', 'floor'] as const) {
       const [aEdge, aPlan] = edge(wa, from, surface);
       const [bEdge, bPlan] = edge(wb, to, surface);

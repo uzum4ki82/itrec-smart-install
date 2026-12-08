@@ -21,7 +21,7 @@ function provider(): VisionProvider | null {
   const name = Deno.env.get('AI_PROVIDER');
   if (name === 'anthropic') {
     const key = Deno.env.get('ANTHROPIC_API_KEY');
-    return key ? anthropicProvider(key, Deno.env.get('AI_MODEL') ?? 'claude-opus-5-5') : null;
+    return key ? anthropicProvider(key, Deno.env.get('AI_MODEL') ?? 'claude-haiku-5-5') : null;
   }
   return null;
 }

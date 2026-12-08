@@ -7,7 +7,7 @@
 | Descarga incremental | Pasar de descarga completa a incremental con borrados registrados cuando crezca el volumen (fotos) | Claude | 4 |
 | URL de producción | Añadir la URL definitiva de la app en Supabase → Authentication → URL Configuration cuando se despliegue | Oscar | 11 |
 | Tablas normativas | Verificar ITC-BT-19/21/25/26/27 contra el BOE consolidado; versionarlas | Claude | 5 |
-| Clave de IA | Decidir proveedor y modelo, obtener clave y aprobar coste por análisis; después desplegar `analyze-photo` y guardar los secretos | Oscar / Claude | 6 |
+| Clave de IA | Recomendado Claude Haiku 5.5 (ver docs/ia-proveedor.md): aprobar 5 $ de crédito, obtener clave; después desplegar `analyze-photo` y guardar los secretos | Oscar / Claude | 6 |
 | Integración continua | Valorar GitHub Actions (consume minutos del plan) | Oscar | — |
 | Plan de Supabase | Valorar plan de pago y copias de seguridad antes del uso real | Oscar | antes del piloto |
 | TypeScript 7 | Migrar cuando typescript-eslint lo soporte | Claude | — |
@@ -24,3 +24,5 @@
 | Material auxiliar | Abrazaderas, tacos, yeso, bornas: desde el catálogo con reglas editables | Claude | 9 |
 | Condiciones por defecto | Guardar en Ajustes unas condiciones comerciales y validez por defecto para los presupuestos | Claude | 12 |
 | Prueba real del presupuesto | Cargar el catálogo real de ITREC (CSV) y emitir un presupuesto de prueba | Oscar | 9 |
+| Tablas ITC-BT-21 y ITC-BT-25 | Diámetro mínimo de tubo por conductores, circuitos mínimos de vivienda y secciones; verificar contra el BOE e incorporarlas | Claude | 12 |
+| Separación de 3 cm (ITC-BT-20) | Cuando se dibujen otras instalaciones, comprobar la separación | Claude | — |

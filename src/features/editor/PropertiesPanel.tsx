@@ -1,5 +1,6 @@
 import type { RoomLayout } from '@/domain/installation/roomLayout';
 import { measureRoute, type PathPoint } from '@/domain/installation/routePath';
+import { itcBt21Warnings } from '@/domain/installation/normative';
 import { routeWarnings, type DesignWarning } from '@/domain/installation/rules';
 import { wallSegmentAngles, wallsOnPath } from '@/domain/installation/views';
 import { formatLength, parseLength } from '@/domain/units/length';
@@ -123,7 +124,7 @@ export function routeAnalysis(layout: RoomLayout, path: readonly PathPoint[], ch
     wallSegmentAngles: wallSegmentAngles(path),
     valid: measure.valid,
   });
-  return { measure, warnings };
+  return { measure, warnings: [...warnings, ...itcBt21Warnings(layout, path, channel)] };
 }
 
 export function Warnings({ warnings }: { readonly warnings: readonly DesignWarning[] }) {

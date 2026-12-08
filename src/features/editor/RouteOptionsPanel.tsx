@@ -12,8 +12,9 @@ import { elementPoint } from './points';
 import { Warnings } from './PropertiesPanel';
 
 /**
- * Holguras para avisar de pasos junto a huecos y obstáculos. Son parámetros de diseño de la
- * herramienta (los elementos son puntos, sin tamaño), no requisitos reglamentarios.
+ * Holguras para avisar de pasos junto a huecos y obstáculos. El REBT no fija distancias a
+ * puertas ni ventanas: son parámetros de la herramienta (los elementos son puntos, sin tamaño)
+ * para que el instalador revise el trazado, no requisitos reglamentarios.
  */
 export const AVOID_CLEARANCE_MM: Partial<Record<ElementType, number>> = {
   door: 600,
@@ -22,7 +23,10 @@ export const AVOID_CLEARANCE_MM: Partial<Record<ElementType, number>> = {
   inspection_zone: 300,
   existing_mechanism: 150,
 };
-/** Altura de la banda horizontal superior bajo el techo (parámetro de diseño editable en el futuro). */
+/**
+ * Distancia de las bandas horizontales al techo y al suelo. ITC-BT-21, 2.3 recomienda
+ * («es conveniente») 50 cm como máximo; 30 cm queda dentro.
+ */
 export const TOP_BAND_OFFSET_MM = 300;
 
 interface Props {

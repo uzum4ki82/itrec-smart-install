@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.9.1] - 2026-12-08 · Revisión normativa de parámetros
+
+### Añadido
+- Comprobaciones de la ITC-BT-21 con su cita: obligaciones de 3 curvas como máximo entre registros y 15 m entre registros; recomendación de horizontales empotradas a 50 cm como máximo de suelo o techo.
+- Alternativa «Banda horizontal inferior».
+- `docs/parametros-normativos.md`, con cada parámetro clasificado como obligación, recomendación o parámetro de la herramienta.
+- `docs/ia-proveedor.md`, con la comparación de coste entre Claude y OpenAI.
+
+### Cambiado
+- Las curvas cuentan también las esquinas que dobla el tubo.
+- La banda horizontal nunca pasa de 50 cm.
+- El modelo por defecto de la IA es Claude Haiku 5.5, el más económico.
+
 ## [0.9.0] - 2026-12-08 · FASE 9: catálogo y presupuestos
 
 ### Añadido

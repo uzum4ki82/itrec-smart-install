@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { countBends, itcBt21Warnings } from './normative';
+import { buildRoomLayout, type WallInput } from './roomLayout';
+import type { PathPoint } from './routePath';
+
+const wall = (id: string, order: number, length: number): WallInput => ({
+  id, label: id, order_index: order, length_mm: length, height_mm: null,
+  start_x_mm: null, start_y_mm: null, end_x_mm: null, end_y_mm: null,
+});
+const layout = buildRoomLayout([wall('A', 0, 4000), wall('B', 1, 3000), wall('C', 2, 4000), wall('D', 3, 3000)], 2500);
+const w = (id: string, u: number, v: number): PathPoint => ({ surface: 'wall', wall_id: id, u, v });
+const codes = (path: PathPoint[], channel: 'embedded_tube' | 'surface_tube' | 'trunking' = 'embedded_tube') => itcBt21Warnings(layout, path, channel).map((x) => x.code);
+
+describe('ITC-BT-21', () => {
+  it('cuenta vértices y esquinas dobladas como curvas', () => {
+    expect(countBends(layout, [w('A', 1000, 300), w('A', 1000, 2200), w('C', 500, 2200), w('C', 500, 300)])).toBe(4); // 2 vértices + 2 esquinas
+    expect(countBends(layout, [w('A', 1000, 300), w('A', 1000, 2200)])).toBe(0);
+  });
+  it('más de 3 curvas entre registros es un aviso obligatorio (no aplica a canaleta)', () => {
+    const path = [w('A', 1000, 300), w('A', 1000, 2200), w('C', 500, 2200), w('C', 500, 300)];
+    expect(codes(path)).toContain('itc-bt-21-curves');
+    expect(codes(path, 'surface_tube')).toContain('itc-bt-21-curves');
+    expect(codes(path, 'trunking')).toEqual([]);
+    expect(codes([w('A', 1000, 300), w('A', 1000, 2200), w('A', 3000, 2200), w('A', 3000, 300)])).not.toContain('itc-bt-21-curves');
+  });
+  it('más de 15 m sin registro', () => {
+    const hall = buildRoomLayout([wall('A', 0, 12000), wall('B', 1, 3000), wall('C', 2, 12000), wall('D', 3, 3000)], 2500);
+    const run = (to: number) => [w('A', 0, 2200), w('A', to, 2200)];
+    expect(itcBt21Warnings(hall, run(12000), 'surface_tube').map((x) => x.code)).toEqual([]);
+    expect(itcBt21Warnings(hall, [w('A', 0, 300), w('A', 0, 2200), w('B', 1500, 2200)], 'surface_tube').map((x) => x.code)).toEqual(['itc-bt-21-registers']); // 1,9 + 13,5 m
+  });
+  it('recomienda horizontales a 50 cm como máximo de suelo o techo (solo empotrado)', () => {
+    const mid = [w('A', 1000, 1100), w('A', 3000, 1100)];
+    expect(codes(mid)).toEqual(['itc-bt-21-horizontal']);
+    expect(itcBt21Warnings(layout, mid, 'embedded_tube')[0]?.severity).toBe('info');
+    expect(codes(mid, 'surface_tube')).toEqual([]);
+    expect(codes([w('A', 1000, 2000), w('A', 3000, 2000)])).toEqual([]); // a 50 cm del techo
+    expect(codes([w('A', 1000, 500), w('A', 3000, 500)])).toEqual([]); // a 50 cm del suelo
+  });
+});
