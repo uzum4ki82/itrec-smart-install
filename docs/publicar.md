@@ -2,6 +2,8 @@
 
 Decisión de Oscar (2026-12-09): alojamiento en Cloudflare Pages, plan gratuito (admite uso comercial). Cada push a `main` publica una versión nueva.
 
+**Estado (2026-12-09):** publicada en https://itrec-smart-install.pages.dev (proyecto Pages `itrec-smart-install`, primera compilación correcta). Supabase Auth: Site URL = esa dirección; Redirect URLs = `https://itrec-smart-install.pages.dev/**` y `http://localhost:5173/**`.
+
 ## Primera vez (Oscar)
 1. Crear cuenta en https://dash.cloudflare.com (gratis).
 2. **Workers y Pages → Crear → Pages → Importar un repositorio de Git** y conectar GitHub, dando acceso al repositorio privado `uzum4ki82/itrec-smart-install`.
