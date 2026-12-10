@@ -41,7 +41,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeVisible();
 });
 
-test('sube una foto, la calibra con la pared y mide sobre ella', async ({ page }) => {
+/** Crea proyecto, habitación con pared de 400 × 300 cm, sube la foto y marca esquinas y control. */
+async function photoReadyForControl(page: Page) {
   await page.getByRole('main').getByRole('link', { name: 'Nuevo proyecto' }).click();
   await page.getByLabel('Título').fill('Obra con fotos');
   await page.getByRole('button', { name: 'Crear proyecto' }).click();
@@ -66,6 +67,12 @@ test('sube una foto, la calibra con la pared y mide sobre ella', async ({ page }
   // Control: 200 cm a lo largo del zócalo (600 px), sin empezar sobre una esquina ya marcada.
   await tapImage(page, 350, 1050);
   await tapImage(page, 950, 1050);
+}
+
+test('sube una foto, la calibra con la pared y mide sobre ella', async ({ page }) => {
+  await photoReadyForControl(page);
+  // Sin WebXR (Chromium de escritorio) no se ofrece medir con la cámara.
+  await expect(page.getByRole('button', { name: /con la cámara/ })).toHaveCount(0);
   await page.getByLabel('Distancia real entre A y B (cm)').fill('200');
   await page.getByRole('button', { name: 'Comprobar calibración' }).click();
   await expect(page.getByText('Calibración buena.')).toBeVisible();
@@ -90,6 +97,81 @@ test('sube una foto, la calibra con la pared y mide sobre ella', async ({ page }
   const objects = rowsOf(store, 'storage.objects').map((o) => String(o['key']));
   expect(objects.some((k) => k.startsWith('photos-original/') && k.endsWith('/original.jpg'))).toBe(true);
   expect(objects.some((k) => k.startsWith('photos-derived/'))).toBe(true);
+});
+
+/**
+ * WebXR simulado (no hay ARCore en el contenedor): sesión «immersive-ar» con hit-test sobre una
+ * pared vertical a 1,5 m. `window.__arAim` decide hacia dónde apunta el punto de mira.
+ */
+function fakeWebXr() {
+  const w = window as unknown as Record<string, unknown>;
+  w['__arAim'] = { x: 0, y: 1, z: -1.5 };
+  const h = Math.SQRT1_2;
+  const I = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const P = new Float32Array([1, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, -1.002, -1, 0, 0, -0.2002, 0]);
+  const pose = (position: unknown, orientation: unknown) => ({ transform: { position, orientation, inverse: { matrix: I } } });
+  class FakeLayer {
+    framebuffer = null;
+  }
+  w['XRWebGLLayer'] = FakeLayer;
+  const listeners: (() => void)[] = [];
+  let timer: number | undefined;
+  const session = {
+    requestReferenceSpace: () => Promise.resolve({}),
+    requestHitTestSource: () => Promise.resolve({ cancel() {} }),
+    requestAnimationFrame(cb: (t: number, f: unknown) => void) {
+      timer = window.setTimeout(() =>
+        cb(performance.now(), {
+          getViewerPose: () => ({ ...pose({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0, w: 1 }), views: [{ projectionMatrix: P, ...pose({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0, w: 1 }) }] }),
+          getHitTestResults: () => [{ getPose: () => pose(w['__arAim'], { x: h, y: 0, z: 0, w: h }) }],
+        }),
+        16,
+      );
+      return 1;
+    },
+    updateRenderState: () => undefined,
+    addEventListener: (_t: string, l: () => void) => listeners.push(l),
+    end() {
+      window.clearTimeout(timer);
+      listeners.forEach((l) => l());
+      return Promise.resolve();
+    },
+  };
+  Object.defineProperty(navigator, 'xr', {
+    value: { isSessionSupported: (m: string) => Promise.resolve(m === 'immersive-ar'), requestSession: () => Promise.resolve(session) },
+  });
+}
+
+test('calibra con la distancia de control medida con la cámara (RA simulada)', async ({ page }) => {
+  await page.addInitScript(fakeWebXr);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeVisible();
+  await photoReadyForControl(page);
+
+  await page.getByRole('button', { name: 'Medir la distancia entre A y B con la cámara' }).click();
+  const overlay = page.getByTestId('ar-overlay');
+  await expect(overlay.getByText(/Superficie: pared · a 150 cm/)).toBeVisible();
+  await overlay.getByRole('button', { name: 'Fijar punto A' }).click();
+  await page.evaluate(() => ((window as unknown as Record<string, unknown>)['__arAim'] = { x: 2.0004, y: 1, z: -1.5 }));
+  await expect(overlay.getByText('200 cm', { exact: true })).toBeVisible();
+  await overlay.getByRole('button', { name: 'Fijar punto B' }).click();
+  await expect(overlay.getByText(/Medida con la cámara \(RA\)/)).toBeVisible();
+  await overlay.getByRole('button', { name: 'Usar esta medida' }).click();
+  await expect(overlay).toBeHidden();
+
+  // La medida queda propuesta en el campo, editable, y marcada como de la cámara.
+  await expect(page.getByLabel('Distancia real entre A y B (cm)')).toHaveValue('200');
+  await expect(page.getByText(/Medida con la cámara \(RA\): revisa el valor/)).toBeVisible();
+  await page.getByRole('button', { name: 'Comprobar calibración' }).click();
+  await expect(page.getByText('Calibración buena.')).toBeVisible();
+  await expect(page.getByText(/precisión es orientativa/)).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar calibración' }).click();
+  await expect(page.getByText(/control medido con la cámara/)).toBeVisible();
+
+  await expect(page.getByRole('status').filter({ hasText: 'Todo sincronizado' }).first()).toBeVisible({ timeout: 10_000 });
+  const control = rowsOf(store, 'measurements').find((m) => m['kind'] === 'control');
+  expect(control).toMatchObject({ source: 'ar', value_mm: 2000 });
+  expect(rowsOf(store, 'photos')[0]?.['calibration_points']).toMatchObject({ sources: { control: 'ar' } });
 });
 
 test('rechaza archivos que no son fotos', async ({ page }) => {

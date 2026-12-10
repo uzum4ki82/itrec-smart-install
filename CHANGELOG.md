@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.13.0] - 2026-12-10 · Medir con la cámara (RA)
+
+### Añadido
+- «Medir con la cámara» en la calibración de fotos: distancia de control y ancho/alto de la referencia con WebXR (Chrome Android + ARCore). Solo aparece en móviles compatibles; el metro sigue como respaldo.
+- Origen `ar` en las medidas (migración 0006) y origen de cada medida en la calibración guardada.
+- ADR 0014 y `docs/fases/medicion-camara.md`.
+
+### Cambiado
+- `public/_headers` permite `xr-spatial-tracking` en el propio origen.
+
 ## [0.12.0] - 2026-12-08 · FASE 12: pruebas y optimización
 
 ### Añadido

@@ -17,3 +17,4 @@ Cada decisión importante se documenta con su contexto, la decisión y sus conse
 | [0011](0011-calibracion-fotografica.md) | Calibración fotográfica por homografía con distancia de control | Aceptada |
 | [0012](0012-modelo-de-recorridos.md) | Recorridos sobre superficies y vistas como proyecciones | Aceptada |
 | [0013](0013-pdf-propio.md) | Generador PDF propio, sin dependencias | Aceptada |
+| [0014](0014-medicion-con-camara-webxr.md) | Medición con la cámara por WebXR (RA) como propuesta validada | Aceptada |

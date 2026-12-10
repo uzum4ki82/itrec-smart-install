@@ -30,3 +30,5 @@
 | Guardar documentos | Subir los PDF emitidos a Storage (tabla `documents`) para conservarlos con su versión | Claude | tras el MVP |
 | Prueba real en Android | Instalar la PWA en el móvil, trabajar sin cobertura y comprobar la sincronización al volver | Oscar | 11 |
 | Fotos compartidas | Recibir fotos desde la galería con «Compartir» (Web Share Target) | Claude | — |
+| Prueba real de la medición con cámara | En el Galaxy A51: abrir la RA, detectar la pared y comparar 3–4 medidas con cinta (ver docs/fases/medicion-camara.md) | Oscar | 0.13 |
+| Medir paredes con la cámara | Ofrecer «Medir con la cámara» también en la longitud y altura de cada pared | Claude | tras la prueba real |

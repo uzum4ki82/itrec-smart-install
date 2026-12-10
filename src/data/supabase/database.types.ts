@@ -920,7 +920,7 @@ export type Database = {
       installation_type: 'vivienda' | 'local_comercial' | 'oficina' | 'garaje' | 'otro';
       material_category: 'conductor' | 'tube' | 'trunking' | 'box' | 'mechanism' | 'protection' | 'accessory' | 'auxiliary' | 'labour' | 'other';
       measurement_kind: 'wall_length' | 'wall_height' | 'calibration' | 'control' | 'dimension';
-      measurement_source: 'tape' | 'laser' | 'plan' | 'other';
+      measurement_source: 'tape' | 'laser' | 'plan' | 'other' | 'ar';
       project_status: 'draft' | 'surveying' | 'designing' | 'quoted' | 'accepted' | 'in_progress' | 'completed' | 'cancelled';
       review_status: 'proposed' | 'accepted' | 'rejected';
       room_type: 'salon' | 'dormitorio' | 'cocina' | 'bano' | 'aseo' | 'pasillo' | 'terraza' | 'garaje' | 'local' | 'oficina' | 'otro';

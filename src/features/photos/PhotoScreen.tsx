@@ -5,13 +5,14 @@ import { calibrate, measureOnWall, MIN_CONTROL_MM, type CalibrationResult, type 
 import { formatLength, parseLength } from '@/domain/units/length';
 import { useData } from '@/data/DataProvider';
 import type { PhotoRow, WallRow } from '@/data/model';
-import { addPhotoDimension, deleteMeasurement, deletePhoto, resetCalibration, saveCalibration, type StoredCalibration } from '@/data/repositories/photos';
+import { addPhotoDimension, deleteMeasurement, deletePhoto, resetCalibration, saveCalibration, type ManualSource, type StoredCalibration } from '@/data/repositories/photos';
 import { useLiveQuery } from '@/data/useLiveQuery';
 import { Alert } from '@/ui/Alert';
 import { Button } from '@/ui/Button';
 import { ConfirmAction } from '@/ui/ConfirmAction';
 import { Card, EmptyState, LoadingRows, Page } from '@/ui/Page';
 import { TextField } from '@/ui/TextField';
+import { ArMeasureButton } from './ArMeasureButton';
 import { QUALITY } from './labels';
 import { PhotoCanvas, type Handle, type Polyline } from './PhotoCanvas';
 import { usePhotoUrl } from './usePhotoUrl';
@@ -65,6 +66,7 @@ function PhotoWorkspace({
   const homography = (photo.homography as Mat3 | null) ?? null;
   const inverse = useMemo(() => (homography ? invert(homography) : null), [homography]);
   const dimensions = measurements.filter((m) => m.kind === 'dimension');
+  const controlByAr = (photo.calibration_points as unknown as StoredCalibration | null)?.sources?.control === 'ar';
 
   const overlay = useMemo<Polyline[]>(() => {
     if (!homography) return [];
@@ -87,7 +89,7 @@ function PhotoWorkspace({
   return (
     <Page
       title={`Foto de la pared ${wall.label}`}
-      subtitle={<span className={`font-semibold ${quality.tone}`}>{quality.label}{photo.calibration_error_mm !== null && ` · error de control ${formatLength(photo.calibration_error_mm, 'mm')} mm`}</span>}
+      subtitle={<span className={`font-semibold ${quality.tone}`}>{quality.label}{photo.calibration_error_mm !== null && ` · error de control ${formatLength(photo.calibration_error_mm, 'mm')} mm`}{photo.calibration_error_mm !== null && controlByAr && ' (control medido con la cámara)'}</span>}
       back={back}
     >
       {url.status !== 'ready' ? (
@@ -149,6 +151,8 @@ function PhotoWorkspace({
 
 type RefMode = 'wall' | 'custom';
 
+const AR_HINT = 'Medida con la cámara (RA): revisa el valor; puedes corregirlo a mano.';
+
 function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRow; readonly wall: WallRow; readonly url: string; readonly onDone: () => void }) {
   const ctx = useData();
   const stored = photo.calibration_points as unknown as StoredCalibration | null;
@@ -163,6 +167,12 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
   const [corners, setCorners] = useState<Point[]>(stored ? [...stored.corners] : []);
   const [control, setControl] = useState<Point[]>(stored ? [...stored.control.imagePoints] : []);
   const [controlText, setControlText] = useState(stored ? formatLength(stored.control.measuredMm) : '');
+  const [sources, setSources] = useState<{ control: ManualSource; width: ManualSource; height: ManualSource }>({
+    control: stored?.sources?.control ?? 'tape',
+    width: stored?.sources?.width ?? 'tape',
+    height: stored?.sources?.height ?? 'tape',
+  });
+  const setSource = (key: keyof typeof sources, value: ManualSource) => setSources((s) => ({ ...s, [key]: value }));
   const [result, setResult] = useState<CalibrationResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -172,7 +182,7 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
     step === 'corners'
       ? `Toca la esquina ${CORNER_NAMES[corners.length]} de ${refMode === 'wall' ? 'la pared' : 'la referencia'} (${corners.length + 1} de 4). Amplía para marcar con precisión.`
       : step === 'control'
-        ? `Marca ${control.length === 0 ? 'el primer' : 'el segundo'} extremo de una distancia que hayas medido con cinta o láser (al menos ${MIN_CONTROL_MM / 10} cm), distinta de la referencia si es posible.`
+        ? `Marca ${control.length === 0 ? 'el primer' : 'el segundo'} extremo de una distancia que puedas medir con cinta, láser o la cámara (al menos ${MIN_CONTROL_MM / 10} cm), distinta de la referencia si es posible.`
         : 'Puedes arrastrar los puntos para ajustarlos. Después pulsa «Comprobar calibración».';
 
   function reference(): ReferenceRect | null {
@@ -208,7 +218,8 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
     const measured = parseLength(controlText);
     if (!ref || !result?.ok || !measured.ok || measured.mm === null) return;
     setSaving(true);
-    await saveCalibration(ctx, photo, { reference: ref, corners, control: { imagePoints: control, measuredMm: measured.mm } }, result);
+    const refSources = refMode === 'custom' ? { width: sources.width, height: sources.height } : {};
+    await saveCalibration(ctx, photo, { reference: ref, corners, control: { imagePoints: control, measuredMm: measured.mm }, sources: { control: sources.control, ...refSources } }, result);
     setSaving(false);
     onDone();
   }
@@ -239,8 +250,48 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
         </fieldset>
         {refMode === 'custom' && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <TextField label="Ancho real (cm)" inputMode="decimal" value={refText.width} error={errors['width']} onChange={(e) => setRefText((t) => ({ ...t, width: e.target.value }))} />
-            <TextField label="Alto real (cm)" inputMode="decimal" value={refText.height} error={errors['height']} onChange={(e) => setRefText((t) => ({ ...t, height: e.target.value }))} />
+            <div className="flex flex-col gap-2">
+              <TextField
+                label="Ancho real (cm)"
+                inputMode="decimal"
+                value={refText.width}
+                error={errors['width']}
+                hint={sources.width === 'ar' ? AR_HINT : undefined}
+                onChange={(e) => {
+                  setSource('width', 'tape');
+                  setRefText((t) => ({ ...t, width: e.target.value }));
+                }}
+              />
+              <ArMeasureButton
+                what="el ancho de la referencia"
+                onMeasured={(mm) => {
+                  setResult(null);
+                  setSource('width', 'ar');
+                  setRefText((t) => ({ ...t, width: formatLength(mm) }));
+                }}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <TextField
+                label="Alto real (cm)"
+                inputMode="decimal"
+                value={refText.height}
+                error={errors['height']}
+                hint={sources.height === 'ar' ? AR_HINT : undefined}
+                onChange={(e) => {
+                  setSource('height', 'tape');
+                  setRefText((t) => ({ ...t, height: e.target.value }));
+                }}
+              />
+              <ArMeasureButton
+                what="el alto de la referencia"
+                onMeasured={(mm) => {
+                  setResult(null);
+                  setSource('height', 'ar');
+                  setRefText((t) => ({ ...t, height: formatLength(mm) }));
+                }}
+              />
+            </div>
             <TextField label="Distancia desde el borde izquierdo de la pared (cm)" inputMode="decimal" hint="Opcional: sitúa las medidas en la pared" value={refText.u} error={errors['u']} onChange={(e) => setRefText((t) => ({ ...t, u: e.target.value }))} />
             <TextField label="Altura desde el suelo (cm)" inputMode="decimal" hint="Opcional; una puerta empieza en 0" value={refText.v} error={errors['v']} onChange={(e) => setRefText((t) => ({ ...t, v: e.target.value }))} />
           </div>
@@ -289,7 +340,27 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
       {step === 'ready' && (
         <Card title="Comprobación">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <TextField label="Distancia real entre A y B (cm)" inputMode="decimal" value={controlText} error={errors['control']} hint="Medida con cinta o láser" onChange={(e) => setControlText(e.target.value)} className="flex-1" />
+            <TextField
+              label="Distancia real entre A y B (cm)"
+              inputMode="decimal"
+              value={controlText}
+              error={errors['control']}
+              hint={sources.control === 'ar' ? AR_HINT : 'Medida con cinta o láser, o con la cámara si tu móvil lo permite'}
+              onChange={(e) => {
+                setSource('control', 'tape');
+                setResult(null);
+                setControlText(e.target.value);
+              }}
+              className="flex-1"
+            />
+            <ArMeasureButton
+              what="la distancia entre A y B"
+              onMeasured={(mm) => {
+                setResult(null);
+                setSource('control', 'ar');
+                setControlText(formatLength(mm));
+              }}
+            />
             <Button onClick={check}>Comprobar calibración</Button>
           </div>
           {result && !result.ok && (
@@ -300,8 +371,14 @@ function CalibrationTool({ photo, wall, url, onDone }: { readonly photo: PhotoRo
           {result?.ok && (
             <div className="mt-3 flex flex-col gap-3">
               <Alert tone={result.quality === 'good' ? 'success' : 'error'}>
-                <span className={`font-semibold ${QUALITY[result.quality].tone}`}>{QUALITY[result.quality].label}.</span> Sobre la foto, A–B mide {formatLength(result.controlComputedMm)} cm; con cinta, {controlText} cm. Error: {formatLength(result.errorMm, 'mm')} mm. {QUALITY[result.quality].detail}
+                <span className={`font-semibold ${QUALITY[result.quality].tone}`}>{QUALITY[result.quality].label}.</span> Sobre la foto, A–B mide {formatLength(result.controlComputedMm)} cm; {sources.control === 'ar' ? 'con la cámara' : 'con cinta'}, {controlText} cm. Error: {formatLength(result.errorMm, 'mm')} mm. {QUALITY[result.quality].detail}
               </Alert>
+              {sources.control === 'ar' && (
+                <Alert tone="warning">
+                  La distancia de control se ha medido con la cámara, cuya precisión es orientativa (±1–3 cm). El error indicado compara la foto con esa medida, no con una cinta: para cotas críticas, comprueba con cinta o láser.
+                  {refMode === 'custom' && (sources.width === 'ar' || sources.height === 'ar') && ' La referencia también se midió con la cámara, así que la comprobación no es independiente.'}
+                </Alert>
+              )}
               <Button loading={saving} onClick={() => void save()} className="w-fit">
                 Guardar calibración
               </Button>

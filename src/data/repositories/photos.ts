@@ -65,10 +65,15 @@ export async function deletePhoto({ db }: RepoContext, photo: PhotoRow): Promise
 }
 
 /** Datos de calibración guardados con la foto, en px del original orientado. */
+/** Cómo se obtuvo una medida real: cinta/láser escrita a mano o cámara en realidad aumentada. */
+export type ManualSource = 'tape' | 'ar';
+
 export interface StoredCalibration {
   readonly reference: ReferenceRect;
   readonly corners: readonly Point[];
   readonly control: { readonly imagePoints: readonly Point[]; readonly measuredMm: number };
+  /** Origen de cada medida introducida (ausente en calibraciones anteriores = cinta). */
+  readonly sources?: { readonly control: ManualSource; readonly width?: ManualSource; readonly height?: ManualSource };
 }
 
 export async function saveCalibration(
@@ -94,8 +99,8 @@ export async function saveCalibration(
       kind: 'control',
       value_mm: data.control.measuredMm,
       image_points: data.control.imagePoints as unknown as MeasurementRow['image_points'],
-      source: 'tape',
-      notes: `Calculado sobre la foto: ${result.controlComputedMm} mm`,
+      source: data.sources?.control === 'ar' ? 'ar' : 'tape',
+      notes: `${data.sources?.control === 'ar' ? 'Medida con la cámara (RA) y aceptada por el instalador. ' : ''}Calculado sobre la foto: ${result.controlComputedMm} mm`,
     };
     await insertLocal(db, 'measurements', control);
   });
